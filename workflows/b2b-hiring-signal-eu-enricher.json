@@ -1,0 +1,335 @@
+{
+  "name": "ForgeCrawl: B2B Hiring-Signal Lead Gen (ATS Jobs + EU Impressum & MX Enricher)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ForgeCrawl B2B Hiring-Signal Lead Gen\n\n**What it does:**\n1. Scrapes live tech job openings from Greenhouse / Lever / Ashby via `forgecrawl/ats-jobs-scraper` ($0.80/1k).\n2. Deduplicates actively hiring companies & builds target domains.\n3. Enriches every hiring company via `forgecrawl/eu-contact-impressum-enricher` ($0.80/1k): MX-verified emails, phones, DE/AT/CH/CZ Impressum, IČO/DIČ/VAT, Managing Directors & 25+ Tech Stack signatures.\n4. Saves ready-to-pitch B2B leads into Google Sheets.\n\n**2-Minute Setup:**\n1. Set your `APIFY_TOKEN` in the **Config** node.\n2. Verify the JSON body in **1. Scrape ATS Hiring Signals** matches your exact `forgecrawl/ats-jobs-scraper` input fields.\n3. Connect your Google Sheets credential in **4. Save Leads to Google Sheets**.",
+        "height": 340,
+        "width": 440,
+        "color": 4
+      },
+      "id": "60534790-88e4-4774-bb10-7caf3c981a9b",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "ac3c6c46-c4cf-48ed-8eb5-fd99a47a8dad",
+      "name": "Daily 08:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3a27ad5d-71a9-441b-8c0d-5d46a6561836",
+      "name": "Manual Run Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "apify-token",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "ats-boards",
+              "name": "atsBoards",
+              "value": "greenhouse:stripe,greenhouse:figma,ashby:linear,greenhouse:anthropic,lever:spotify",
+              "type": "string"
+            },
+            {
+              "id": "role-keyword",
+              "name": "roleKeyword",
+              "value": "Engineer",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c87d17a5-968e-4cd5-a14b-d14aa70e7d23",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~ats-jobs-scraper/run-sync-get-dataset-items?token={{ $json.apifyToken }}&timeout=180",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"boards\": {{ JSON.stringify($json.atsBoards.split(',').map(s => s.trim()).filter(Boolean)) }},\n  \"keyword\": \"{{ $json.roleKeyword }}\",\n  \"maxItemsPerBoard\": 25\n}",
+        "options": {
+          "timeout": 200000
+        }
+      },
+      "id": "c227e426-840c-4e17-96d8-2ba95483369a",
+      "name": "1. Scrape ATS Hiring Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract unique hiring companies & normalize target domains from forgecrawl/ats-jobs-scraper\nconst items = $input.all().map(i => i.json);\nconst byDomain = new Map();\n\nconst ATS_HOSTS = [\n  'greenhouse.io',\n  'boards.greenhouse.io',\n  'job-boards.greenhouse.io',\n  'lever.co',\n  'jobs.lever.co',\n  'ashbyhq.com',\n  'jobs.ashbyhq.com',\n  'linkedin.com',\n  'workable.com',\n];\n\nfunction inferDomain(item) {\n  const explicit = item.companyWebsite || item.companyDomain || item.website || item.domain || '';\n  if (explicit && typeof explicit === 'string') {\n    try {\n      const u = new URL(explicit.startsWith('http') ? explicit : `https://${explicit}`);\n      const host = u.hostname.replace(/^www\\./i, '').toLowerCase();\n      if (host && !ATS_HOSTS.some(a => host.endsWith(a))) return host;\n    } catch {}\n  }\n\n  const rawSlug = String(item.companySlug || item.boardToken || item.company || item.companyName || '').trim().toLowerCase();\n  if (!rawSlug) return null;\n  if (rawSlug.includes('.') && !rawSlug.includes(' ')) {\n    return rawSlug.replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\n  }\n  const clean = rawSlug.replace(/[^a-z0-9]/g, '');\n  return clean.length >= 2 ? `${clean}.com` : null;\n}\n\nfor (const job of items) {\n  const domain = inferDomain(job);\n  if (!domain) continue;\n\n  const title = job.title || job.jobTitle || job.position || 'Open Role';\n  const location = job.location || job.jobLocation || '';\n  const jobUrl = job.url || job.jobUrl || job.applyUrl || '';\n  const companyName = job.company || job.companyName || domain;\n  const ats = job.ats || job.source || job.platform || 'ATS';\n\n  if (!byDomain.has(domain)) {\n    byDomain.set(domain, {\n      domain,\n      url: `https://${domain}`,\n      companyName,\n      ats,\n      openRolesCount: 0,\n      sampleRoles: [],\n      locations: new Set(),\n      sampleJobUrl: jobUrl,\n    });\n  }\n\n  const entry = byDomain.get(domain);\n  entry.openRolesCount += 1;\n  if (entry.sampleRoles.length < 5 && !entry.sampleRoles.includes(title)) {\n    entry.sampleRoles.push(title);\n  }\n  if (location) entry.locations.add(String(location));\n}\n\nconst companies = Array.from(byDomain.values()).slice(0, 50).map(c => ({\n  ...c,\n  locations: Array.from(c.locations).slice(0, 5),\n}));\n\nif (companies.length === 0) {\n  return [{ json: { startUrls: [], companiesMeta: [] } }];\n}\n\nreturn [{\n  json: {\n    startUrls: companies.map(c => c.url),\n    companiesMeta: companies,\n  }\n}];\n"
+      },
+      "id": "52e23d8a-26e4-4b7f-afc5-d3321e9083db",
+      "name": "Extract Unique Hiring Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-domains",
+              "leftValue": "={{ $json.startUrls.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ae39ba0e-deb8-4eb8-96cb-4585dc55df08",
+      "name": "Has Domains to Enrich?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~eu-contact-impressum-enricher/run-sync-get-dataset-items?token={{ $('Config').first().json.apifyToken }}&timeout=240",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"startUrls\": {{ JSON.stringify($json.startUrls) }},\n  \"maxPagesPerDomain\": 4,\n  \"verifyEmailMx\": true,\n  \"detectTechStack\": true,\n  \"concurrency\": 5,\n  \"proxyConfiguration\": { \"useApifyProxy\": true }\n}",
+        "options": {
+          "timeout": 260000
+        }
+      },
+      "id": "f447db80-b0f8-41b3-b13b-f9f4cebde720",
+      "name": "2. Enrich EU Contacts, Impressum & MX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge hiring signals with enriched EU Contact, Impressum, Legal IDs & MX-verified emails\nconst enrichedItems = $input.all().map(i => i.json);\nconst metaNode = $('Extract Unique Hiring Domains').first().json;\nconst companiesMeta = Array.isArray(metaNode.companiesMeta) ? metaNode.companiesMeta : [];\n\nconst metaByDomain = new Map();\nfor (const c of companiesMeta) {\n  metaByDomain.set(String(c.domain || '').toLowerCase(), c);\n}\n\nconst leads = [];\nfor (const enriched of enrichedItems) {\n  const domain = String(enriched.domain || '').toLowerCase();\n  const signal = metaByDomain.get(domain) || {};\n  const validEmails = Array.isArray(enriched.validMxEmails) ? enriched.validMxEmails : [];\n  const allEmails = Array.isArray(enriched.emails) ? enriched.emails : [];\n  const techStack = Array.isArray(enriched.techStack) ? enriched.techStack : [];\n  const vatIds = Array.isArray(enriched.vatIds) ? enriched.vatIds : [];\n  const phones = Array.isArray(enriched.phones) ? enriched.phones : [];\n  const directors = Array.isArray(enriched.managingDirectors) ? enriched.managingDirectors : [];\n  const linkedin = enriched.socialProfiles && Array.isArray(enriched.socialProfiles.linkedin)\n    ? enriched.socialProfiles.linkedin[0] || ''\n    : '';\n\n  if (enriched.error && validEmails.length === 0 && phones.length === 0) {\n    continue;\n  }\n\n  leads.push({\n    json: {\n      dateAdded: new Date().toISOString().slice(0, 10),\n      companyName: signal.companyName || enriched.companyTitle || domain,\n      domain,\n      atsPlatform: signal.ats || 'ATS',\n      openRolesCount: signal.openRolesCount || 1,\n      hiringRoles: Array.isArray(signal.sampleRoles) ? signal.sampleRoles.join(' | ') : '',\n      hiringLocations: Array.isArray(signal.locations) ? signal.locations.join(', ') : '',\n      sampleJobUrl: signal.sampleJobUrl || '',\n      primaryEmail: validEmails[0] || allEmails[0] || '',\n      validMxEmails: validEmails.join(', '),\n      phones: phones.join(', '),\n      managingDirectors: directors.join(', '),\n      ico: enriched.ico || '',\n      dic: enriched.dic || '',\n      vatIds: vatIds.join(', '),\n      handelsregister: Array.isArray(enriched.handelsregister) ? enriched.handelsregister.join(', ') : '',\n      techStack: techStack.join(', '),\n      linkedinUrl: linkedin,\n      impressumUrl: enriched.impressumUrl || '',\n    }\n  });\n}\n\nreturn leads;\n"
+      },
+      "id": "86889451-cf64-4885-aaa4-ccb88bab9e0a",
+      "name": "3. Merge Signal + Enriched Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "domain"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "585ed3ca-f777-4f36-88fd-e42f27ddd91a",
+      "name": "4. Save Leads to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1880,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Run Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "1. Scrape ATS Hiring Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Scrape ATS Hiring Signals": {
+      "main": [
+        [
+          {
+            "node": "Extract Unique Hiring Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Unique Hiring Domains": {
+      "main": [
+        [
+          {
+            "node": "Has Domains to Enrich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Domains to Enrich?": {
+      "main": [
+        [
+          {
+            "node": "2. Enrich EU Contacts, Impressum & MX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "2. Enrich EU Contacts, Impressum & MX": {
+      "main": [
+        [
+          {
+            "node": "3. Merge Signal + Enriched Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Merge Signal + Enriched Lead": {
+      "main": [
+        [
+          {
+            "node": "4. Save Leads to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

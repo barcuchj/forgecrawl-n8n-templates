@@ -1,0 +1,304 @@
+{
+  "name": "ForgeCrawl: CZ/AT Real Estate Deal Alert Bot (Sreality.cz + Willhaben.at -> Telegram)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ForgeCrawl Real Estate Deal Alert Bot (CZ + AT)\n\n**What it does:**\n1. Runs every 30 minutes and scrapes fresh listings from **Sreality.cz** (`forgecrawl/sreality-cz-scraper`, $0.60/1k) and **Willhaben.at** (`forgecrawl/willhaben-at-scraper`, $0.60/1k).\n2. Automatically computes price/m² and filters for below-market deals (`maxCzkPerSqm` / `maxEurPerSqm`).\n3. Deduplicates seen IDs via n8n Workflow Static Data — zero duplicate notifications.\n4. Pushes instant formatted deal alerts to your Telegram chat.\n\n**2-Minute Setup:**\n1. Fill in `apifyToken`, `telegramChatId`, and your price/m² limits in the **Config** node.\n2. Attach your Telegram Bot credential in **Send Telegram Deal Alert**.\n3. Activate the workflow (Toggle ON).",
+        "height": 340,
+        "width": 440,
+        "color": 5
+      },
+      "id": "817858b8-6ccc-4358-bb32-6a76914b9fab",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "ac8707af-8972-4d3f-b226-cf84fbb914a9",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7b60fd84-ba8f-461f-93a5-278adfa392eb",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "apify-token",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "tg-chat-id",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "sreality-region",
+              "name": "srealityRegion",
+              "value": "praha",
+              "type": "string"
+            },
+            {
+              "id": "sreality-type",
+              "name": "srealityType",
+              "value": "pronajem",
+              "type": "string"
+            },
+            {
+              "id": "max-czk-sqm",
+              "name": "maxCzkPerSqm",
+              "value": 450,
+              "type": "number"
+            },
+            {
+              "id": "willhaben-url",
+              "name": "willhabenUrl",
+              "value": "https://www.willhaben.at/iad/immobilien/mietwohnungen/wien",
+              "type": "string"
+            },
+            {
+              "id": "max-eur-sqm",
+              "name": "maxEurPerSqm",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1de8ae7e-a62c-4ac2-8d03-7df31e265031",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~sreality-cz-scraper/run-sync-get-dataset-items?token={{ $json.apifyToken }}&timeout=120",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"categoryType\": \"{{ $json.srealityType }}\",\n  \"categoryMain\": \"byty\",\n  \"region\": \"{{ $json.srealityRegion }}\",\n  \"maxItems\": 25,\n  \"includeDetails\": false,\n  \"proxyConfiguration\": { \"useApifyProxy\": true }\n}",
+        "options": {
+          "timeout": 140000
+        }
+      },
+      "id": "ce819641-68f6-4495-a0ae-180f2284aa80",
+      "name": "Scrape Sreality.cz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~willhaben-at-scraper/run-sync-get-dataset-items?token={{ $json.apifyToken }}&timeout=120",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"startUrls\": [\"{{ $json.willhabenUrl }}\"],\n  \"maxItems\": 25,\n  \"maxPages\": 2,\n  \"proxyConfiguration\": { \"useApifyProxy\": true }\n}",
+        "options": {
+          "timeout": 140000
+        }
+      },
+      "id": "76288aa6-9969-4ef4-9bfa-01fb89fc8de8",
+      "name": "Scrape Willhaben.at",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "3e0ff190-055d-4f66-9b65-691141f59237",
+      "name": "Merge CZ + AT Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        980,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Sreality.cz + Willhaben.at listings, filter by max price/m2, and deduplicate across cron runs\nconst cfg = $('Config').first().json;\nconst maxCzkPerSqm = Number(cfg.maxCzkPerSqm || 0);\nconst maxEurPerSqm = Number(cfg.maxEurPerSqm || 0);\n\nconst staticData = $getWorkflowStaticData('global');\nif (!Array.isArray(staticData.seenListingKeys)) {\n  staticData.seenListingKeys = [];\n}\nconst seenSet = new Set(staticData.seenListingKeys);\n\nfunction escHtml(str) {\n  return String(str || '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n}\n\nconst rawItems = $input.all().map(i => i.json);\nconst newDeals = [];\n\nfor (const item of rawItems) {\n  let portal = '';\n  let uniqueKey = '';\n  let title = '';\n  let priceText = '';\n  let areaSqm = null;\n  let pricePerSqm = null;\n  let pricePerSqmText = 'N/A';\n  let location = '';\n  let extraBadge = '';\n  let url = '';\n  let passesThreshold = true;\n\n  if (item.hashId) {\n    portal = 'CZ | Sreality.cz';\n    uniqueKey = `sreality:${item.hashId}`;\n    title = item.title || 'Sreality listing';\n    areaSqm = item.areaSqm ?? null;\n    pricePerSqm = item.pricePerSqmCzk ?? null;\n    priceText = item.priceCzk ? `${Number(item.priceCzk).toLocaleString('cs-CZ')} Kč` : (item.priceNote || 'Info u RK');\n    pricePerSqmText = pricePerSqm ? `${Number(pricePerSqm).toLocaleString('cs-CZ')} Kč/m²` : 'N/A';\n    location = item.locality || item.region || '';\n    extraBadge = item.disposition ? `Dispozice: ${item.disposition}` : '';\n    url = item.url || '';\n\n    if (maxCzkPerSqm > 0 && pricePerSqm !== null && pricePerSqm > maxCzkPerSqm) {\n      passesThreshold = false;\n    }\n  } else if (item.adId) {\n    portal = 'AT | Willhaben.at';\n    uniqueKey = `willhaben:${item.adId}`;\n    title = item.title || 'Willhaben listing';\n    areaSqm = item.areaSqm ?? null;\n    pricePerSqm = item.pricePerSqm ?? null;\n    priceText = item.priceDisplay || (item.price ? `€ ${Number(item.price).toLocaleString('de-AT')}` : 'Auf Anfrage');\n    pricePerSqmText = pricePerSqm ? `€ ${pricePerSqm}/m²` : 'N/A';\n    location = item.location || [item.postcode, item.district].filter(Boolean).join(' ');\n    extraBadge = item.sellerType === 'private' ? 'Privat (provisionsfrei?)' : (item.sellerType || '');\n    url = item.url || '';\n\n    if (maxEurPerSqm > 0 && pricePerSqm !== null && pricePerSqm > maxEurPerSqm) {\n      passesThreshold = false;\n    }\n  } else {\n    continue;\n  }\n\n  if (seenSet.has(uniqueKey)) continue;\n  seenSet.add(uniqueKey);\n  if (!passesThreshold) continue;\n\n  const lines = [\n    `<b>🏠 [${escHtml(portal)}]</b>`,\n    `<b>${escHtml(title)}</b>`,\n    ``,\n    `💰 <b>Cena:</b> ${escHtml(priceText)}`,\n    `📐 <b>Plocha:</b> ${areaSqm !== null ? `${areaSqm} m²` : 'N/A'} (${escHtml(pricePerSqmText)})`,\n    `📍 <b>Lokalita:</b> ${escHtml(location || 'Neuvedeno')}`,\n  ];\n  if (extraBadge) lines.push(`🏷️ <b>Info:</b> ${escHtml(extraBadge)}`);\n  if (url) lines.push(``, `👉 <a href=\"${escHtml(url)}\">Otevřít inzerát</a>`);\n\n  newDeals.push({\n    json: {\n      uniqueKey,\n      portal,\n      title,\n      priceText,\n      areaSqm,\n      pricePerSqm,\n      location,\n      url,\n      telegramHtml: lines.join('\\n'),\n    }\n  });\n}\n\nstaticData.seenListingKeys = Array.from(seenSet).slice(-2000);\nreturn newDeals;\n"
+      },
+      "id": "98984ed6-904d-4d32-a6fd-61b950d6dfee",
+      "name": "Deduplicate & Filter Deals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramHtml }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": false
+        }
+      },
+      "id": "f61cacb5-78d4-4e50-8531-86dc99f04b73",
+      "name": "Send Telegram Deal Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1460,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Scrape Sreality.cz",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Willhaben.at",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Sreality.cz": {
+      "main": [
+        [
+          {
+            "node": "Merge CZ + AT Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Willhaben.at": {
+      "main": [
+        [
+          {
+            "node": "Merge CZ + AT Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge CZ + AT Feeds": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Filter Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Filter Deals": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
