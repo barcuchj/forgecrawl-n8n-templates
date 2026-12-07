@@ -13,3 +13,7 @@ Production-ready, zero-browser **n8n workflow templates** powered by fast HTTP-f
 1. Copy your Apify API token (`$5/mo` free tier included).
 2. Import any `.json` from `workflows/` into n8n (`Workflows -> Import from File`).
 3. Fill in the **Config** node and test.
+
+## Technical Migration & Architecture Guides
+- [How to Scrape Sreality.cz After `/api/cs/v2/estates` 404 (Next.js SSR & Exact City Filtering)](guides/sreality-nextjs-ssr-migration.md)
+- [EU B2B Contact & Impressum Enrichment (DE/AT/CH/CZ) Without Per-Subpage Billing Shock](guides/eu-b2b-impressum-enrichment-without-per-page-billing.md)
