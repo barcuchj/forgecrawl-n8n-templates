@@ -3,18 +3,81 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ForgeCrawl B2B Hiring-Signal Lead Gen\n\n**What it does:**\n1. Scrapes live tech job openings from Greenhouse / Lever / Ashby via `forgecrawl/ats-jobs-scraper` ($0.80/1k).\n2. Deduplicates actively hiring companies & builds target domains.\n3. Enriches every hiring company via `forgecrawl/eu-contact-impressum-enricher` ($0.80/1k): MX-verified emails, phones, DE/AT/CH/CZ Impressum, IČO/DIČ/VAT, Managing Directors & 25+ Tech Stack signatures.\n4. Saves ready-to-pitch B2B leads into Google Sheets.\n\n**2-Minute Setup:**\n1. Set your `APIFY_TOKEN` in the **Config** node.\n2. Verify the JSON body in **1. Scrape ATS Hiring Signals** matches your exact `forgecrawl/ats-jobs-scraper` input fields.\n3. Connect your Google Sheets credential in **4. Save Leads to Google Sheets**.",
-        "height": 340,
-        "width": 440,
-        "color": 4
+        "content": "## B2B hiring-signal lead generation (ATS + EU Impressum)\n\n### How it works\n1. Runs on a daily morning schedule (or manually for testing) and loads your target ATS company boards, role keyword, and Apify API token.\n2. Scrapes live open roles from Greenhouse, Lever, and Ashby using `forgecrawl/ats-jobs-scraper` to identify companies actively hiring.\n3. Deduplicates hiring companies, infers clean root domains, and checks that at least one domain is ready before enriching.\n4. Enriches each domain with `forgecrawl/eu-contact-impressum-enricher` to extract MX-verified emails, phone numbers, DE/AT/CH/CZ Impressum executives, VAT/IČO legal IDs, and tech stack signals.\n5. Merges each hiring signal with its enriched contact record and appends or updates leads in Google Sheets by domain.\n\n### Setup steps\n- [ ] Add your Apify API token (`$5/mo` free tier included) in the **Config** node.\n- [ ] Set your target `atsBoards` (format `provider:slug`, e.g., `greenhouse:stripe,ashby:linear`) and `roleKeyword` in **Config**.\n- [ ] Connect your Google Sheets OAuth2 credential and replace `YOUR_GOOGLE_SHEET_ID` in **4. Save Leads to Google Sheets**.\n- [ ] Run a manual test to verify columns populate cleanly before activating the daily schedule.\n\n### Customization\nAdjust `maxPagesPerDomain` or `verifyEmailMx` in the enrichment HTTP node, or add a Slack/CRM node after Google Sheets to notify sales reps on high-intent accounts.",
+        "height": 560,
+        "width": 464
       },
-      "id": "60534790-88e4-4774-bb10-7caf3c981a9b",
-      "name": "Sticky Note - Setup",
+      "id": "4cd021ab-81cf-464f-a89b-2cde45bcbb8d",
+      "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -280,
-        -140
+        -352,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Schedule and workflow config\n\nStarts daily at 08:00 or on demand and sets your Apify token, ATS boards, and role filter.",
+        "height": 528,
+        "width": 480,
+        "color": 7
+      },
+      "id": "babffcc8-1108-42cf-a4ba-6bfc7f1c1c61",
+      "name": "Sticky Note - Triggers and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Scrape and filter hiring signals\n\nFetches live ATS job postings, deduplicates active company domains, and guards against empty runs.",
+        "height": 336,
+        "width": 720,
+        "color": 7
+      },
+      "id": "7e1327bf-b192-4eb2-a27e-3a3faa651bc4",
+      "name": "Sticky Note - ATS scraping",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Enrich EU contacts and Impressum\n\nExtracts MX-verified emails, legal IDs, executives, and tech stack per domain, then merges with open roles.",
+        "height": 336,
+        "width": 480,
+        "color": 7
+      },
+      "id": "53ff04c7-c323-4ab9-a072-1fa90bb8b279",
+      "name": "Sticky Note - EU enrichment",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Save leads to Google Sheets\n\nUpserts enriched B2B accounts into your Leads spreadsheet using domain as the unique matching key.",
+        "height": 336,
+        "width": 240,
+        "color": 7
+      },
+      "id": "ffddacc7-8a23-438c-a0f3-c36a5b1914ed",
+      "name": "Sticky Note - Export leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        0
       ]
     },
     {
@@ -35,8 +98,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        220,
-        40
+        224,
+        48
       ]
     },
     {
@@ -46,8 +109,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        220,
-        220
+        224,
+        240
       ]
     },
     {
@@ -81,8 +144,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        460,
-        120
+        464,
+        144
       ]
     },
     {
@@ -110,8 +173,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        700,
-        120
+        784,
+        144
       ]
     },
     {
@@ -123,8 +186,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        940,
-        120
+        1024,
+        144
       ]
     },
     {
@@ -155,8 +218,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1160,
-        120
+        1264,
+        144
       ]
     },
     {
@@ -184,8 +247,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1400,
-        100
+        1584,
+        144
       ]
     },
     {
@@ -197,8 +260,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1640,
-        100
+        1824,
+        144
       ]
     },
     {
@@ -229,8 +292,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1880,
-        100
+        2144,
+        144
       ]
     }
   ],

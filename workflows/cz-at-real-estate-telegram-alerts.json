@@ -3,18 +3,65 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ForgeCrawl Real Estate Deal Alert Bot (CZ + AT)\n\n**What it does:**\n1. Runs every 30 minutes and scrapes fresh listings from **Sreality.cz** (`forgecrawl/sreality-cz-scraper`, $0.60/1k) and **Willhaben.at** (`forgecrawl/willhaben-at-scraper`, $0.60/1k).\n2. Automatically computes price/m² and filters for below-market deals (`maxCzkPerSqm` / `maxEurPerSqm`).\n3. Deduplicates seen IDs via n8n Workflow Static Data with automatic 30-day TTL expiry — zero duplicate notifications and bounded state.\n4. Pushes instant formatted deal alerts to your Telegram chat.\n\n**2-Minute Setup:**\n1. Fill in `apifyToken`, `telegramChatId`, and your price/m² limits in the **Config** node.\n2. Attach your Telegram Bot credential in **Send Telegram Deal Alert**.\n3. Activate the workflow (Toggle ON).",
-        "height": 340,
-        "width": 440,
-        "color": 5
+        "content": "## Central European real estate deal alert bot (CZ + AT)\n\n### How it works\n1. Runs every 30 minutes (or via manual test) and loads your Apify token, Telegram chat ID, search regions, and target price-per-m² thresholds.\n2. Scrapes fresh apartment listings in parallel from **Sreality.cz** (`forgecrawl/sreality-cz-scraper`) and **Willhaben.at** (`forgecrawl/willhaben-at-scraper`) using fast HTTP SSR extraction.\n3. Merges both portal feeds into one normalized stream and filters listings below your `maxCzkPerSqm` and `maxEurPerSqm` limits.\n4. Tracks seen listing IDs in n8n Workflow Static Data with automatic 30-day TTL expiry so you never receive duplicate alerts and state stays bounded.\n5. Sends formatted HTML deal alerts with price/m², area, location, and direct listing links straight to Telegram.\n\n### Setup steps\n- [ ] Paste your Apify API token and `telegramChatId` into the **Config** node.\n- [ ] Customize `srealityRegion`, `srealityType`, `willhabenUrl`, and your `maxCzkPerSqm` / `maxEurPerSqm` limits.\n- [ ] Attach your Telegram Bot credential in **Send Telegram Deal Alert**.\n- [ ] Click **Test workflow** once to confirm alerts arrive, then toggle the workflow active.\n\n### Customization\nAdd city-level `location`, `radiusKm`, or `dispositions` filters in **Scrape Sreality.cz**, or swap Telegram for Slack/Discord notifications.",
+        "height": 560,
+        "width": 464
       },
-      "id": "817858b8-6ccc-4358-bb32-6a76914b9fab",
-      "name": "Sticky Note - Setup",
+      "id": "771e5c07-4b3c-4dca-9da9-e57859d846ae",
+      "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -280,
-        -140
+        -352,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Schedule and alert thresholds\n\nTriggers every 30 minutes or manually and defines regions, Apify token, and max price/m² limits.",
+        "height": 528,
+        "width": 480,
+        "color": 7
+      },
+      "id": "491f28b0-0a04-4640-9464-47507b0eb4a4",
+      "name": "Sticky Note - Triggers and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Scrape Sreality.cz and Willhaben.at\n\nFetches fresh CZ and AT property listings in parallel via fast SSR HTTP Actors and merges both feeds.",
+        "height": 528,
+        "width": 480,
+        "color": 7
+      },
+      "id": "fbd14726-d06b-48cd-9a3f-b42495c6d286",
+      "name": "Sticky Note - Portal scraping",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Deduplicate deals and notify Telegram\n\nFilters below-market listings with 30-day TTL deduplication and pushes formatted alerts to Telegram.",
+        "height": 336,
+        "width": 480,
+        "color": 7
+      },
+      "id": "3d714b5a-d58f-46e0-b459-5dca1698b14b",
+      "name": "Sticky Note - Deduplicate and alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        0
       ]
     },
     {
@@ -33,8 +80,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        220,
-        40
+        224,
+        48
       ]
     },
     {
@@ -44,8 +91,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        220,
-        220
+        224,
+        240
       ]
     },
     {
@@ -103,8 +150,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        460,
-        120
+        464,
+        144
       ]
     },
     {
@@ -132,8 +179,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
-        20
+        784,
+        48
       ]
     },
     {
@@ -161,7 +208,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
+        784,
         240
       ]
     },
@@ -174,8 +221,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        980,
-        120
+        1024,
+        144
       ]
     },
     {
@@ -187,8 +234,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1220,
-        120
+        1344,
+        144
       ]
     },
     {
@@ -205,8 +252,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1460,
-        120
+        1584,
+        144
       ]
     }
   ],

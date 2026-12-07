@@ -3,18 +3,65 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ForgeCrawl Shopify Price Drop & Restock Monitor\n\n**What it does:**\n1. Runs every 6 hours and pulls full product catalogs from any Shopify storefront via **`forgecrawl/shopify-products-fast-scraper`** ($0.40/1k, zero headless browser overhead).\n2. Stores a stateful `{ price, available }` snapshot in n8n Workflow Static Data — no external database needed.\n3. Detects **Price Drops** (≥ `minDiscountPercent`%), **Back-in-Stock Restocks**, and **New Product Launches**, plus flags active `compareAtPrice` sales on the first run.\n4. Sends instant formatted alerts to Telegram (or swap for Slack / Google Sheets).\n\n**2-Minute Setup:**\n1. Add your competitor Shopify `storeUrls`, `apifyToken`, and `telegramChatId` in **Config**.\n2. Attach your Telegram Bot credential in **Send Telegram Alert**.\n3. Activate the workflow.",
-        "height": 360,
-        "width": 460,
-        "color": 5
+        "content": "## Shopify competitor price drop and restock monitor\n\n### How it works\n1. Runs every 6 hours (or manually) and loads your competitor Shopify storefront URLs, Apify token, and minimum discount percentage.\n2. Fetches structured product catalogs, variant prices, `compareAtPrice`, and stock availability using `forgecrawl/shopify-products-fast-scraper` with zero browser overhead.\n3. Compares every SKU against a persisted `{price, available}` snapshot stored directly inside n8n Workflow Static Data — no external database required.\n4. Flags meaningful events: price drops meeting your threshold, sold-out products flipping back in stock, new launches, and active sales on the first baseline run.\n5. Sends clean HTML product alerts with old/new pricing and direct store links to Telegram.\n\n### Setup steps\n- [ ] Enter your `apifyToken`, `telegramChatId`, and competitor Shopify `storeUrls` in the **Config** node.\n- [ ] Set `maxProductsPerStore` and `minDiscountPercent` to match your monitoring scope.\n- [ ] Attach your Telegram Bot credential in **Send Telegram Alert**.\n- [ ] Run a manual test to establish the baseline snapshot, then activate the 6-hour schedule.\n\n### Customization\nAdd multiple competitor stores to `storeUrls`, or branch the output into Google Sheets to log historical competitor pricing over time.",
+        "height": 560,
+        "width": 464
       },
-      "id": "1599ee4c-69a3-4b41-98f8-6ca9359229ed",
-      "name": "Sticky Note - Setup",
+      "id": "ed120562-68fd-4b84-b387-3f02103a7cad",
+      "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -320,
-        -140
+        -352,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Schedule and store targets\n\nRuns every 6 hours or manually and configures tracked Shopify URLs, discount rules, and API keys.",
+        "height": 528,
+        "width": 480,
+        "color": 7
+      },
+      "id": "fd4fb473-e5ed-4972-8ccf-6e2c99329b66",
+      "name": "Sticky Note - Schedule and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Scrape catalogs and detect changes\n\nFetches product pricing and stock via HTTP, then compares against Workflow Static Data snapshots.",
+        "height": 336,
+        "width": 480,
+        "color": 7
+      },
+      "id": "0902de37-29b9-48f2-bc23-e1ff5fc6eb16",
+      "name": "Sticky Note - Scrape and diff",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Send Telegram price alerts\n\nPushes formatted price-drop, restock, and new-launch notifications directly to your Telegram chat.",
+        "height": 336,
+        "width": 240,
+        "color": 7
+      },
+      "id": "62e13c34-5284-4139-a993-f270503cf641",
+      "name": "Sticky Note - Send alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        0
       ]
     },
     {
@@ -33,8 +80,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        220,
-        20
+        224,
+        48
       ]
     },
     {
@@ -44,8 +91,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        220,
-        220
+        224,
+        240
       ]
     },
     {
@@ -91,8 +138,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        460,
-        120
+        464,
+        144
       ]
     },
     {
@@ -120,8 +167,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
-        120
+        784,
+        144
       ]
     },
     {
@@ -133,8 +180,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        980,
-        120
+        1024,
+        144
       ]
     },
     {
@@ -151,8 +198,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1240,
-        120
+        1344,
+        144
       ]
     }
   ],

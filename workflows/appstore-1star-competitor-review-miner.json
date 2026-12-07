@@ -3,18 +3,65 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ForgeCrawl App Store 1-2★ Competitor Review Miner\n\n**What it does:**\n1. Runs every Monday morning and scrapes the newest Apple App Store reviews for any list of competitor `appIds` via **`forgecrawl/appstore-reviews-apps-scraper`** ($0.30/1k).\n2. Filters for **1★–2★ pain-point reviews** and deduplicates `reviewId` across weekly runs using Workflow Static Data.\n3. Sends the fresh batch of user complaints to an LLM (`gpt-4o-mini` or any OpenAI-compatible endpoint) to extract **Top Bugs/Complaints**, **Missing Feature Gaps**, **Pricing/Churn Triggers**, and **Marketing Angles**.\n4. Delivers an executive product-intel report to Telegram (or pipe into Slack / Notion).\n\n**2-Minute Setup:**\n1. Put your competitors' numeric App Store IDs (from `apps.apple.com/.../id<NUMBER>`) plus `apifyToken`, `openaiApiKey`, and `telegramChatId` into **Config**.\n2. Attach your Telegram Bot credential in **Send Weekly Digest**.\n3. Test manually or activate the weekly schedule.",
-        "height": 380,
-        "width": 460,
-        "color": 6
+        "content": "## App Store 1–2★ competitor review miner\n\n### How it works\n1. Runs every Monday at 09:00 (or manually) and loads your list of competitor Apple App Store numeric IDs, storefront country, and API credentials.\n2. Scrapes the latest customer reviews and overall ratings for each app via `forgecrawl/appstore-reviews-apps-scraper`.\n3. Filters strictly for low-rated pain-point reviews (`rating <= maxStarRating`) and deduplicates seen `reviewId`s with 90-day TTL expiry in Workflow Static Data.\n4. Batches fresh negative reviews per app into one LLM prompt to identify top complaints, requested feature gaps, churn triggers, and positioning angles.\n5. Formats a concise weekly product-intelligence digest and sends it straight to Telegram.\n\n### Setup steps\n- [ ] Set `apifyToken`, `openaiApiKey`, `telegramChatId`, and competitor `appIds` (numbers from `apps.apple.com/.../id<NUMBER>`) in **Config**.\n- [ ] Attach your Telegram Bot credential in **Send Weekly Digest**.\n- [ ] Test manually once to confirm review extraction and AI synthesis work cleanly, then enable the weekly schedule.\n\n### Customization\nAdjust `country` (`us`, `gb`, `de`, `cz`) or `maxStarRating`, swap `openaiEndpoint` for OpenRouter/Groq, or route the digest into Slack or Notion.",
+        "height": 560,
+        "width": 464
       },
-      "id": "14c8e3e1-e31d-4f89-a2d4-a210f92bb540",
-      "name": "Sticky Note - Setup",
+      "id": "c76539ee-730d-43cd-bf7f-7472b6ef8cb5",
+      "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -320,
-        -140
+        -352,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Weekly schedule and app list\n\nRuns every Monday morning or manually and sets competitor App Store IDs, country, and API keys.",
+        "height": 528,
+        "width": 480,
+        "color": 7
+      },
+      "id": "2e3c33d6-35f9-4688-a71c-28c43707b08d",
+      "name": "Sticky Note - Trigger and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Scrape and filter low-star reviews\n\nPulls recent App Store reviews via Apify, deduplicates with 90-day TTL, and batches 1–2★ pain points.",
+        "height": 336,
+        "width": 480,
+        "color": 7
+      },
+      "id": "88cedbbd-f621-4787-aa5e-f74c43970d3b",
+      "name": "Sticky Note - Scrape and filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Synthesize feature gaps and notify\n\nExtracts top complaints, feature gaps, and positioning angles via LLM and delivers the weekly digest.",
+        "height": 336,
+        "width": 720,
+        "color": 7
+      },
+      "id": "0d040c48-fa67-4e71-8635-fc8219808181",
+      "name": "Sticky Note - AI digest and notify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        0
       ]
     },
     {
@@ -37,8 +84,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        220,
-        20
+        224,
+        48
       ]
     },
     {
@@ -48,8 +95,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        220,
-        220
+        224,
+        240
       ]
     },
     {
@@ -119,8 +166,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        460,
-        120
+        464,
+        144
       ]
     },
     {
@@ -148,8 +195,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
-        120
+        784,
+        144
       ]
     },
     {
@@ -161,8 +208,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
-        120
+        1024,
+        144
       ]
     },
     {
@@ -194,8 +241,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1200,
-        120
+        1344,
+        144
       ]
     },
     {
@@ -207,8 +254,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        120
+        1584,
+        144
       ]
     },
     {
@@ -225,8 +272,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1680,
-        120
+        1824,
+        144
       ]
     }
   ],

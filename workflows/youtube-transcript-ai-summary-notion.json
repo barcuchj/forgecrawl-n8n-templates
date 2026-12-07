@@ -3,18 +3,65 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## ForgeCrawl YouTube Transcript -> AI Summary & RAG Digest\n\n**What it does:**\n1. Accepts any YouTube URL (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, or raw video ID) via **Webhook** or **Manual Test**.\n2. Calls **`forgecrawl/youtube-video-transcript-scraper`** ($0.50/1k, residential proxy included so YouTube never blocks cloud IPs) to extract full metadata (`publishedAt`, `channelName`, `availableCaptionTracks`) + clean transcript with automatic language fallback/translation.\n3. Sends the transcript to any OpenAI-compatible LLM (`gpt-4o-mini` by default — swap URL for OpenRouter/Groq/Ollama) for a structured TL;DR, Key Takeaways, Action Items & Topics.\n4. Pushes a formatted executive brief to Telegram (or pipe `markdownSummary` directly into Notion/Obsidian).\n\n**2-Minute Setup:**\n1. Set `apifyToken`, `openaiApiKey`, `telegramChatId`, and your preferred `language` in **Config**.\n2. Attach your Telegram Bot credential in **Send Telegram Summary**.\n3. Click **Test workflow** or POST `{ \"videoUrls\": [\"https://youtu.be/...\"] }` to the Webhook URL.",
-        "height": 380,
-        "width": 460,
-        "color": 4
+        "content": "## YouTube transcript to AI executive brief\n\n### How it works\n1. Accepts one or more YouTube URLs (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, or video IDs) via Webhook POST or manual trigger.\n2. Fetches reliable video metadata (`publishedAt`, `channelName`, `availableCaptionTracks`) and auto-translated transcripts via `forgecrawl/youtube-video-transcript-scraper` with residential proxies enabled.\n3. Guards transcript length and constructs a strict JSON summarization prompt for any OpenAI-compatible chat model.\n4. Calls the LLM API to generate a concise TL;DR, key takeaways, practical action items, and topic tags.\n5. Formats both a Notion/Obsidian-ready `markdownSummary` and a Telegram HTML brief, then sends the summary to Telegram.\n\n### Setup steps\n- [ ] Add your `apifyToken`, `openaiApiKey`, `telegramChatId`, and preferred `language` in the **Config** node.\n- [ ] Attach your Telegram Bot credential in **Send Telegram Summary**.\n- [ ] Click **Test workflow** with the default video URL or POST `{\"videoUrls\":[\"https://youtu.be/...\"]}` to the webhook.\n\n### Customization\nPoint `openaiEndpoint` and `openaiModel` to OpenRouter, Groq, or local Ollama, or connect a Notion/Google Docs node using the generated `markdownSummary` field.",
+        "height": 560,
+        "width": 464
       },
-      "id": "1c141f0e-82d5-4857-b683-222cff5a38e8",
-      "name": "Sticky Note - Setup",
+      "id": "e6feffe0-33a8-4e94-ba1a-df50795d6ad5",
+      "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -320,
-        -140
+        -352,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Receive YouTube URLs and config\n\nAccepts YouTube links via webhook or manual run and sets API tokens, model, and target language.",
+        "height": 528,
+        "width": 480,
+        "color": 7
+      },
+      "id": "7b8b38e8-faa1-4a1e-8bd5-9f5ea87760f6",
+      "name": "Sticky Note - Trigger and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Extract transcript and build prompt\n\nPulls metadata and auto-translated captions via Apify, then prepares a bounded JSON prompt payload.",
+        "height": 336,
+        "width": 480,
+        "color": 7
+      },
+      "id": "78f4bede-4b0d-4438-8e59-fb2ac065977c",
+      "name": "Sticky Note - Transcript fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        736,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Generate AI brief and send alert\n\nSummarizes the transcript into structured takeaways and delivers the formatted brief to Telegram.",
+        "height": 336,
+        "width": 720,
+        "color": 7
+      },
+      "id": "67368728-99f5-433f-a026-286a027075e7",
+      "name": "Sticky Note - AI summary and delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        0
       ]
     },
     {
@@ -28,8 +75,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        220,
-        20
+        224,
+        48
       ]
     },
     {
@@ -39,8 +86,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        220,
-        220
+        224,
+        240
       ]
     },
     {
@@ -98,8 +145,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        460,
-        120
+        464,
+        144
       ]
     },
     {
@@ -127,8 +174,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        720,
-        120
+        784,
+        144
       ]
     },
     {
@@ -140,8 +187,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
-        120
+        1024,
+        144
       ]
     },
     {
@@ -173,8 +220,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1200,
-        120
+        1344,
+        144
       ]
     },
     {
@@ -186,8 +233,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        120
+        1584,
+        144
       ]
     },
     {
@@ -204,8 +251,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1680,
-        120
+        1824,
+        144
       ]
     }
   ],
