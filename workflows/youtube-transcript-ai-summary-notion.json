@@ -1,0 +1,298 @@
+{
+  "name": "ForgeCrawl: YouTube Video -> Auto-Translated Transcript & AI Executive Brief",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ForgeCrawl YouTube Transcript -> AI Summary & RAG Digest\n\n**What it does:**\n1. Accepts any YouTube URL (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, or raw video ID) via **Webhook** or **Manual Test**.\n2. Calls **`forgecrawl/youtube-video-transcript-scraper`** ($0.50/1k, residential proxy included so YouTube never blocks cloud IPs) to extract full metadata (`publishedAt`, `channelName`, `availableCaptionTracks`) + clean transcript with automatic language fallback/translation.\n3. Sends the transcript to any OpenAI-compatible LLM (`gpt-4o-mini` by default — swap URL for OpenRouter/Groq/Ollama) for a structured TL;DR, Key Takeaways, Action Items & Topics.\n4. Pushes a formatted executive brief to Telegram (or pipe `markdownSummary` directly into Notion/Obsidian).\n\n**2-Minute Setup:**\n1. Set `apifyToken`, `openaiApiKey`, `telegramChatId`, and your preferred `language` in **Config**.\n2. Attach your Telegram Bot credential in **Send Telegram Summary**.\n3. Click **Test workflow** or POST `{ \"videoUrls\": [\"https://youtu.be/...\"] }` to the Webhook URL.",
+        "height": 380,
+        "width": 460,
+        "color": 4
+      },
+      "id": "1c141f0e-82d5-4857-b683-222cff5a38e8",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "youtube-ai-brief",
+        "options": {}
+      },
+      "id": "424cdff2-1636-445a-a47b-5b4c01bbc802",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "10ce22f9-c522-4fb9-b64e-771ea3f7bd1c",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "apify-token",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "openai-key",
+              "name": "openaiApiKey",
+              "value": "YOUR_OPENAI_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "openai-url",
+              "name": "openaiEndpoint",
+              "value": "https://api.openai.com/v1/chat/completions",
+              "type": "string"
+            },
+            {
+              "id": "openai-model",
+              "name": "openaiModel",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "tg-chat-id",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "yt-lang",
+              "name": "language",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "yt-urls",
+              "name": "videoUrls",
+              "value": "={{ $json.body?.videoUrls || $json.videoUrls || ['https://youtu.be/jNQXAC9IVRw'] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b48f6a67-414e-4552-9b87-9a8c5e47613b",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~youtube-video-transcript-scraper/run-sync-get-dataset-items?token={{ $json.apifyToken }}&timeout=120",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ videoUrls: $json.videoUrls, includeTranscript: true, includeTimestamps: false, language: $json.language, autoTranslate: true, proxyConfiguration: { useApifyProxy: true, apifyProxyGroups: ['RESIDENTIAL'] } }) }}",
+        "options": {
+          "timeout": 140000
+        }
+      },
+      "id": "cf31ad64-5e48-4643-b545-f18426c05c90",
+      "name": "Fetch YouTube Transcript",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build clean LLM prompt payload with chunk guard for long transcripts\nconst cfg = $('Config').first().json;\nconst items = $input.all().map(i => i.json);\nconst out = [];\n\nfor (const v of items) {\n  const rawTranscript = String(v.transcript || '').trim();\n  if (!rawTranscript) continue;\n  const trimmed = rawTranscript.slice(0, 24000);\n  const tracks = Array.isArray(v.availableCaptionTracks) ? v.availableCaptionTracks.length : 0;\n  const prompt = [\n    `Video Title: ${v.title || 'Unknown'}`,\n    `Channel: ${v.channelName || 'Unknown'}`,\n    `Published: ${v.publishedAt || 'Unknown'}`,\n    `Transcript Language: ${v.transcriptLanguage || cfg.language} (translated: ${Boolean(v.transcriptIsTranslated)})`,\n    '',\n    'Return strict JSON with keys: tldr (string, max 2 sentences), keyTakeaways (array of 4-6 concise bullets), actionItems (array of 2-4 practical steps), topics (array of 3-5 short tags).',\n    '',\n    'TRANSCRIPT:',\n    trimmed\n  ].join('\\n');\n\n  out.push({\n    json: {\n      videoId: v.videoId,\n      title: v.title || 'YouTube Video',\n      channelName: v.channelName || 'Unknown',\n      publishedAt: v.publishedAt || 'N/A',\n      durationSeconds: v.durationSeconds || 0,\n      transcriptLanguage: v.transcriptLanguage || cfg.language,\n      transcriptIsTranslated: Boolean(v.transcriptIsTranslated),\n      captionTrackCount: tracks,\n      url: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,\n      llmBody: {\n        model: cfg.openaiModel,\n        response_format: { type: 'json_object' },\n        temperature: 0.2,\n        messages: [\n          { role: 'system', content: 'You are an expert technical analyst. Return valid JSON only.' },\n          { role: 'user', content: prompt }\n        ]\n      }\n    }\n  });\n}\nreturn out;\n"
+      },
+      "id": "24acd10f-aa28-4219-92c1-c7034c1360b8",
+      "name": "Prepare LLM Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.openaiEndpoint }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.openaiApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.llmBody) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "624265ba-3822-4b76-91de-2ea7c9bd6ad6",
+      "name": "Summarize with LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function escHtml(s) {\n  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nconst llmItems = $input.all();\nconst metaItems = $('Prepare LLM Prompt').all();\nconst out = [];\n\nfor (let i = 0; i < llmItems.length; i++) {\n  const meta = metaItems[i]?.json || {};\n  const raw = llmItems[i].json?.choices?.[0]?.message?.content || '{}';\n  let parsed = {};\n  try { parsed = JSON.parse(raw); } catch { parsed = { tldr: raw, keyTakeaways: [], actionItems: [], topics: [] }; }\n  const takeaways = Array.isArray(parsed.keyTakeaways) ? parsed.keyTakeaways : [];\n  const actions = Array.isArray(parsed.actionItems) ? parsed.actionItems : [];\n  const topics = Array.isArray(parsed.topics) ? parsed.topics : [];\n\n  const htmlLines = [\n    `<b>🎬 ${escHtml(meta.title)}</b>`,\n    `📺 ${escHtml(meta.channelName)} | 📅 ${escHtml(meta.publishedAt)} | 🌐 ${escHtml(meta.transcriptLanguage)}`,\n    '',\n    `<b>TL;DR:</b> ${escHtml(parsed.tldr || 'N/A')}`,\n    '',\n    '<b>Key Takeaways:</b>',\n    ...takeaways.map(t => `• ${escHtml(t)}`),\n  ];\n  if (actions.length) {\n    htmlLines.push('', '<b>Action Items:</b>', ...actions.map(a => `✅ ${escHtml(a)}`));\n  }\n  if (topics.length) {\n    htmlLines.push('', `🏷️ ${escHtml(topics.join(' · '))}`);\n  }\n  htmlLines.push('', `👉 <a href=\"${escHtml(meta.url)}\">Watch on YouTube</a>`);\n\n  const markdownSummary = [\n    `# ${meta.title}`,\n    `**Channel:** ${meta.channelName} | **Published:** ${meta.publishedAt} | **URL:** ${meta.url}`,\n    '',\n    `## TL;DR\\n${parsed.tldr || ''}`,\n    '',\n    '## Key Takeaways',\n    ...takeaways.map(t => `- ${t}`),\n    '',\n    '## Action Items',\n    ...actions.map(a => `- [ ] ${a}`),\n  ].join('\\n');\n\n  out.push({\n    json: {\n      ...meta,\n      tldr: parsed.tldr || '',\n      keyTakeaways: takeaways,\n      actionItems: actions,\n      topics,\n      markdownSummary,\n      telegramHtml: htmlLines.join('\\n')\n    }\n  });\n}\nreturn out;\n"
+      },
+      "id": "c28f8914-e379-4bca-b392-2afbca29963d",
+      "name": "Format Executive Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramHtml }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": false
+        }
+      },
+      "id": "bc3c3e9c-9bb8-4d66-a359-e6f181b8babb",
+      "name": "Send Telegram Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Fetch YouTube Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch YouTube Transcript": {
+      "main": [
+        [
+          {
+            "node": "Prepare LLM Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LLM Prompt": {
+      "main": [
+        [
+          {
+            "node": "Summarize with LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize with LLM": {
+      "main": [
+        [
+          {
+            "node": "Format Executive Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Executive Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "name": "ForgeCrawl: App Store 1-2★ Competitor Review Miner -> Weekly Feature-Gap Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ForgeCrawl App Store 1-2★ Competitor Review Miner\n\n**What it does:**\n1. Runs every Monday morning and scrapes the newest Apple App Store reviews for any list of competitor `appIds` via **`forgecrawl/appstore-reviews-apps-scraper`** ($0.30/1k).\n2. Filters for **1★–2★ pain-point reviews** and deduplicates `reviewId` across weekly runs using Workflow Static Data.\n3. Sends the fresh batch of user complaints to an LLM (`gpt-4o-mini` or any OpenAI-compatible endpoint) to extract **Top Bugs/Complaints**, **Missing Feature Gaps**, **Pricing/Churn Triggers**, and **Marketing Angles**.\n4. Delivers an executive product-intel report to Telegram (or pipe into Slack / Notion).\n\n**2-Minute Setup:**\n1. Put your competitors' numeric App Store IDs (from `apps.apple.com/.../id<NUMBER>`) plus `apifyToken`, `openaiApiKey`, and `telegramChatId` into **Config**.\n2. Attach your Telegram Bot credential in **Send Weekly Digest**.\n3. Test manually or activate the weekly schedule.",
+        "height": 380,
+        "width": 460,
+        "color": 6
+      },
+      "id": "14c8e3e1-e31d-4f89-a2d4-a210f92bb540",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "71970ee7-b962-4b87-92f8-78a85735e820",
+      "name": "Weekly Monday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "356a9565-547b-4a4c-9711-4287021a4470",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "apify-token",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "openai-key",
+              "name": "openaiApiKey",
+              "value": "YOUR_OPENAI_API_KEY",
+              "type": "string"
+            },
+            {
+              "id": "openai-url",
+              "name": "openaiEndpoint",
+              "value": "https://api.openai.com/v1/chat/completions",
+              "type": "string"
+            },
+            {
+              "id": "openai-model",
+              "name": "openaiModel",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "tg-chat-id",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "app-ids",
+              "name": "appIds",
+              "value": "={{ ['1232780281'] }}",
+              "type": "array"
+            },
+            {
+              "id": "country",
+              "name": "country",
+              "value": "us",
+              "type": "string"
+            },
+            {
+              "id": "max-rev",
+              "name": "maxReviewsPerApp",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "max-star",
+              "name": "maxStarRating",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6b4157b4-881d-4509-a7ef-31eb0daf356e",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~appstore-reviews-apps-scraper/run-sync-get-dataset-items?token={{ $json.apifyToken }}&timeout=120",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ appIds: $json.appIds, country: $json.country, maxReviewsPerApp: Number($json.maxReviewsPerApp || 100) }) }}",
+        "options": {
+          "timeout": 140000
+        }
+      },
+      "id": "d646afc2-cff2-4ba9-b4fe-b46ae319be5a",
+      "name": "Scrape App Store Reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filter 1-2 star pain-point reviews, deduplicate reviewId, and group per app for LLM synthesis\nconst cfg = $('Config').first().json;\nconst maxStar = Number(cfg.maxStarRating || 2);\nconst staticData = $getWorkflowStaticData('global');\nif (!Array.isArray(staticData.seenReviewIds)) staticData.seenReviewIds = [];\nconst seen = new Set(staticData.seenReviewIds);\n\nconst byApp = new Map();\nfor (const item of $input.all().map(i => i.json)) {\n  const rid = String(item.reviewId || '');\n  if (!rid || seen.has(rid)) continue;\n  seen.add(rid);\n  if (Number(item.rating || 5) > maxStar) continue;\n  const appKey = String(item.appId || 'unknown');\n  if (!byApp.has(appKey)) {\n    byApp.set(appKey, {\n      appId: appKey,\n      appName: item.appName || `App ${appKey}`,\n      appAverageRating: item.appAverageRating,\n      country: item.country || cfg.country,\n      reviews: []\n    });\n  }\n  byApp.get(appKey).reviews.push({\n    rating: item.rating,\n    version: item.version,\n    title: item.title,\n    content: String(item.content || '').slice(0, 500),\n    updatedAt: item.updatedAt\n  });\n}\n\nstaticData.seenReviewIds = Array.from(seen).slice(-5000);\nconst out = [];\n\nfor (const app of byApp.values()) {\n  if (app.reviews.length === 0) continue;\n  const batch = app.reviews.slice(0, 40);\n  const reviewText = batch.map((r, idx) => `${idx+1}. [${r.rating}★ v${r.version || '?'}] ${r.title || ''}: ${r.content}`).join('\\n');\n  const prompt = [\n    `Analyze these ${batch.length} recent low-rated (${maxStar}★ or lower) Apple App Store reviews for \"${app.appName}\" (avg rating: ${app.appAverageRating ?? 'N/A'}).`,\n    'Return strict JSON with keys: topComplaints (array of 3-5 strings), featureGaps (array of 3-4 requested features), churnTriggers (array of 2-3 pricing/UX triggers), positioningAngles (array of 2-3 copy ideas a competitor can use).',\n    '',\n    reviewText\n  ].join('\\n');\n\n  out.push({\n    json: {\n      appId: app.appId,\n      appName: app.appName,\n      appAverageRating: app.appAverageRating,\n      country: app.country,\n      analyzedCount: batch.length,\n      llmBody: {\n        model: cfg.openaiModel,\n        response_format: { type: 'json_object' },\n        temperature: 0.2,\n        messages: [\n          { role: 'system', content: 'You are a SaaS product intelligence analyst. Return valid JSON only.' },\n          { role: 'user', content: prompt }\n        ]\n      }\n    }\n  });\n}\nreturn out;\n"
+      },
+      "id": "c8cbb745-6fa9-40ae-a108-bd3effd81fb0",
+      "name": "Filter 1-2★ Pain Points",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.openaiEndpoint }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Config').first().json.openaiApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.llmBody) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "3c6635fd-87aa-4a3d-a774-f20d84fd2d11",
+      "name": "Analyze Feature Gaps (LLM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function escHtml(s) {\n  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nconst llmItems = $input.all();\nconst metaItems = $('Filter 1-2★ Pain Points').all();\nconst out = [];\n\nfor (let i = 0; i < llmItems.length; i++) {\n  const m = metaItems[i]?.json || {};\n  const raw = llmItems[i].json?.choices?.[0]?.message?.content || '{}';\n  let p = {};\n  try { p = JSON.parse(raw); } catch { p = { topComplaints: [raw], featureGaps: [], churnTriggers: [], positioningAngles: [] }; }\n  const lines = [\n    `<b>📱 Weekly Competitor Review Intel: ${escHtml(m.appName)}</b>`,\n    `⭐ Store Avg: ${m.appAverageRating ? Number(m.appAverageRating).toFixed(2) : 'N/A'} | 🔍 Analyzed: ${m.analyzedCount} low-star reviews (${escHtml(m.country)})`,\n    '',\n    '<b>🔥 Top Complaints:</b>',\n    ...(p.topComplaints || []).map(x => `• ${escHtml(x)}`),\n    '',\n    '<b>🧩 Feature Gaps:</b>',\n    ...(p.featureGaps || []).map(x => `• ${escHtml(x)}`),\n    '',\n    '<b>🎯 Positioning Angles:</b>',\n    ...(p.positioningAngles || []).map(x => `💡 ${escHtml(x)}`)\n  ];\n  out.push({\n    json: {\n      ...m,\n      ...p,\n      telegramHtml: lines.join('\\n')\n    }\n  });\n}\nreturn out;\n"
+      },
+      "id": "cf9afbe5-7d00-49ce-ab3e-d657b1e3d283",
+      "name": "Format Weekly Intel Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramHtml }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "91907d5e-b0e4-4d3d-939b-f63addd88f14",
+      "name": "Send Weekly Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 09:00": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Scrape App Store Reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape App Store Reviews": {
+      "main": [
+        [
+          {
+            "node": "Filter 1-2★ Pain Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter 1-2★ Pain Points": {
+      "main": [
+        [
+          {
+            "node": "Analyze Feature Gaps (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Feature Gaps (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Format Weekly Intel Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Weekly Intel Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Weekly Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

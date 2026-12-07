@@ -1,0 +1,223 @@
+{
+  "name": "ForgeCrawl: Shopify Competitor Price Drop & Restock Alert Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ForgeCrawl Shopify Price Drop & Restock Monitor\n\n**What it does:**\n1. Runs every 6 hours and pulls full product catalogs from any Shopify storefront via **`forgecrawl/shopify-products-fast-scraper`** ($0.40/1k, zero headless browser overhead).\n2. Stores a stateful `{ price, available }` snapshot in n8n Workflow Static Data — no external database needed.\n3. Detects **Price Drops** (≥ `minDiscountPercent`%), **Back-in-Stock Restocks**, and **New Product Launches**, plus flags active `compareAtPrice` sales on the first run.\n4. Sends instant formatted alerts to Telegram (or swap for Slack / Google Sheets).\n\n**2-Minute Setup:**\n1. Add your competitor Shopify `storeUrls`, `apifyToken`, and `telegramChatId` in **Config**.\n2. Attach your Telegram Bot credential in **Send Telegram Alert**.\n3. Activate the workflow.",
+        "height": 360,
+        "width": 460,
+        "color": 5
+      },
+      "id": "1599ee4c-69a3-4b41-98f8-6ca9359229ed",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "a6f768ed-ac09-4c6a-a40a-b7e071b684fd",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "425bec0f-72af-4c6b-b324-f8445a87eb0f",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "apify-token",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "tg-chat-id",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "store-urls",
+              "name": "storeUrls",
+              "value": "={{ ['https://www.allbirds.com'] }}",
+              "type": "array"
+            },
+            {
+              "id": "max-prods",
+              "name": "maxProductsPerStore",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "min-drop",
+              "name": "minDiscountPercent",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8fb131d9-a549-4e70-ad44-9b0068a0f18f",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~shopify-products-fast-scraper/run-sync-get-dataset-items?token={{ $json.apifyToken }}&timeout=120",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storeUrls: $json.storeUrls, maxProductsPerStore: Number($json.maxProductsPerStore || 100) }) }}",
+        "options": {
+          "timeout": 140000
+        }
+      },
+      "id": "99e330e6-e479-4314-b92e-c858e78b9b0e",
+      "name": "Scrape Shopify Catalogs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stateful diff against previous run: detect price drops, restocks & new launches\nconst cfg = $('Config').first().json;\nconst minDropPct = Number(cfg.minDiscountPercent || 10);\nconst staticData = $getWorkflowStaticData('global');\nconst isFirstRun = !staticData.productSnapshots;\nif (!staticData.productSnapshots || typeof staticData.productSnapshots !== 'object') {\n  staticData.productSnapshots = {};\n}\n\nfunction escHtml(s) {\n  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nconst items = $input.all().map(i => i.json);\nconst alerts = [];\n\nfor (const p of items) {\n  if (!p.id && !p.handle) continue;\n  const key = `${p.store || ''}::${p.id || p.handle}`;\n  const price = p.price !== null && p.price !== undefined ? Number(p.price) : null;\n  const compareAt = p.compareAtPrice !== null && p.compareAtPrice !== undefined ? Number(p.compareAtPrice) : null;\n  const available = Boolean(p.available);\n  const prev = staticData.productSnapshots[key];\n\n  let changeType = null;\n  let detailLine = '';\n  let discountPct = 0;\n\n  if (!prev) {\n    if (isFirstRun && price !== null && compareAt && compareAt > price) {\n      discountPct = Math.round(((compareAt - price) / compareAt) * 100);\n      if (discountPct >= minDropPct) {\n        changeType = 'ACTIVE_SALE';\n        detailLine = `🏷️ On sale: <b>$${price.toFixed(2)}</b> (was $${compareAt.toFixed(2)}, -${discountPct}%)`;\n      }\n    } else if (!isFirstRun) {\n      changeType = 'NEW_PRODUCT';\n      detailLine = `🆕 New launch at <b>$${price !== null ? price.toFixed(2) : 'N/A'}</b>`;\n    }\n  } else {\n    if (prev.price !== null && price !== null && price < prev.price) {\n      discountPct = Math.round(((prev.price - price) / prev.price) * 100);\n      if (discountPct >= minDropPct) {\n        changeType = 'PRICE_DROP';\n        detailLine = `📉 Price dropped: <b>$${price.toFixed(2)}</b> (was $${prev.price.toFixed(2)}, -${discountPct}%)`;\n      }\n    } else if (!prev.available && available) {\n      changeType = 'RESTOCK';\n      detailLine = `✅ Back in stock at <b>$${price !== null ? price.toFixed(2) : 'N/A'}</b>`;\n    }\n  }\n\n  staticData.productSnapshots[key] = { price, available, updatedAt: new Date().toISOString() };\n\n  if (!changeType) continue;\n  const html = [\n    `<b>🛍️ [${escHtml(changeType)}] ${escHtml(p.vendor || p.store)}</b>`,\n    `<b>${escHtml(p.title || 'Product')}</b>`,\n    detailLine,\n    `📦 Variants: ${p.variantCount ?? 1} | Status: ${available ? 'In Stock' : 'Sold Out'}`,\n    p.url ? `\\n👉 <a href=\"${escHtml(p.url)}\">Open Product</a>` : ''\n  ].filter(Boolean).join('\\n');\n\n  alerts.push({\n    json: {\n      changeType,\n      store: p.store,\n      vendor: p.vendor,\n      title: p.title,\n      sku: p.sku,\n      oldPrice: prev?.price ?? compareAt,\n      newPrice: price,\n      discountPct,\n      available,\n      url: p.url,\n      telegramHtml: html\n    }\n  });\n}\n\n// Cap stored snapshot size\nconst keys = Object.keys(staticData.productSnapshots);\nif (keys.length > 5000) {\n  for (const k of keys.slice(0, keys.length - 5000)) delete staticData.productSnapshots[k];\n}\nreturn alerts.slice(0, 20);\n"
+      },
+      "id": "ed8a3f03-555f-4716-a486-68841877b3da",
+      "name": "Detect Price Drops & Restocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramHtml }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "disable_web_page_preview": false
+        }
+      },
+      "id": "00bdfdb3-898b-468f-ab67-692fd9403268",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1240,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Scrape Shopify Catalogs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Shopify Catalogs": {
+      "main": [
+        [
+          {
+            "node": "Detect Price Drops & Restocks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Price Drops & Restocks": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
