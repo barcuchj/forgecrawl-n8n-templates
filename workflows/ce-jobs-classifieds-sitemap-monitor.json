@@ -1,0 +1,751 @@
+{
+  "name": "CE Jobs, Classifieds & Free Web Utilities Monitor (6 Apify Actors)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Central European jobs, classifieds, and web utility monitor\n\n### How it works\n1. **Configure and validate**: Loads your Apify token, search keywords, and Telegram target, stopping early if placeholders remain.\n2. **Collect jobs and classifieds**: Runs ForgeCrawl `tech-remote-jobs-scraper` (free), `jobs-cz-scraper`, `bazos-classifieds-scraper`, and `olx-pl-scraper` in parallel.\n3. **Run free web utilities**: Optionally extracts sitemaps via `fast-sitemap-extractor` (free) and structured HTML tables via `html-table-extractor` (free).\n4. **Deduplicate and alert**: Filters out listings seen in the last 30 days, sends new matches to Telegram, and catches failures via an Error Trigger lane.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN` and `YOUR_TELEGRAM_CHAT_ID` in **Pipeline Config**.\n- [ ] Connect your **Telegram** credential in n8n.\n- [ ] Run **Manual Trigger** once to verify extraction and deduplication.\n\n### Customization\nAdjust `jobKeyword`, `bazosQuery`, and `sitemapUrl` in **Pipeline Config** for your niche.",
+        "height": 624,
+        "width": 464
+      },
+      "id": "sticky-note---overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Triggers and config validation\n\nStarts hourly or manually and stops early if APIFY_TOKEN is still a placeholder.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---triggers-and-config",
+      "name": "Sticky Note - Triggers and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Remote & CZ job boards\n\nFetches RemoteOK/HN remote roles and Jobs.cz Czech listings in parallel.",
+        "height": 368,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---jobs-scrapers",
+      "name": "Sticky Note - Jobs scrapers",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Classifieds & free utilities\n\nScrapes Bazos and OLX.pl alongside free sitemap and HTML table extractors.",
+        "height": 528,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---classifieds-and-free-tools",
+      "name": "Sticky Note - Classifieds and free tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Merge and 30-day dedup\n\nCombines all feeds and filters out previously seen URLs.",
+        "height": 592,
+        "width": 720,
+        "color": 7
+      },
+      "id": "sticky-note---merge-and-deduplicate",
+      "name": "Sticky Note - Merge and deduplicate",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Filter new matches\n\nSkips empty runs when no new listings or rows appear.",
+        "height": 592,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---filter-new-matches",
+      "name": "Sticky Note - Filter new matches",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Telegram alerts & Error Trigger\n\nSends formatted alerts to Telegram and captures errors via Error Trigger.",
+        "height": 592,
+        "width": 624,
+        "color": 7
+      },
+      "id": "sticky-note---telegram-and-error-alerts",
+      "name": "Sticky Note - Telegram and error alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "hourly-trigger",
+      "name": "Hourly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "jobKeyword",
+              "value": "python",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "bazosQuery",
+              "value": "macbook",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "pipeline-config",
+      "name": "Pipeline Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "chk",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "config-valid?",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Replace YOUR_APIFY_API_TOKEN in Pipeline Config before running."
+      },
+      "id": "stop:-missing-token",
+      "name": "Stop: Missing Token",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~tech-remote-jobs-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ keyword: $json.jobKeyword, maxItems: 10 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-remote-tech-jobs",
+      "name": "Fetch Remote Tech Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~jobs-cz-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ keyword: $json.jobKeyword, maxItems: 10 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-jobscz-listings",
+      "name": "Fetch Jobs.cz Listings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~bazos-classifieds-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ country: \"cz\", searchQuery: $json.bazosQuery, maxItems: 10 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-bazos-classifieds",
+      "name": "Fetch Bazos Classifieds",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        464
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~olx-pl-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ searchQuery: $json.bazosQuery, maxItems: 10 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-olxpl-listings",
+      "name": "Fetch OLX.pl Listings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        576
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~fast-sitemap-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sitemapUrl: \"https://apify.com/sitemap.xml\", maxUrls: 10 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "extract-sitemap-urls",
+      "name": "Extract Sitemap URLs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        688
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~html-table-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [\"https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)\"], maxTables: 1 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "extract-html-tables",
+      "name": "Extract HTML Tables",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        736
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "merge-all-feeds",
+      "name": "Merge All Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const store = $getWorkflowStaticData('global');\nif (!store.seen || typeof store.seen !== 'object') store.seen = {};\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.seen)) {\n  if (now - Number(ts) > 30 * 86400000) delete store.seen[k];\n}\nconst out = [];\nfor (const item of $input.all().map(i => i.json)) {\n  const url = item.url || item.applyUrl || item.loc || '';\n  if (!url || store.seen[url]) continue;\n  store.seen[url] = now;\n  out.push({ json: { title: item.title || item.role || url, price: item.price || item.salary || '', url } });\n}\nreturn out.slice(0, 15);"
+      },
+      "id": "deduplicate-seen-items",
+      "name": "Deduplicate Seen Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-u",
+              "leftValue": "={{ Boolean($json.url) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "any-new-items?",
+      "name": "Any New Items?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        176
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "noop:-nothing-new",
+      "name": "NoOp: Nothing New",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst lines = items.slice(0, 10).map(x => `• ${x.title}${x.price ? ' (' + x.price + ')' : ''}\\n  ${x.url}`);\nreturn [{ json: { text: `New CE Jobs & Classifieds (${items.length}):\\n\\n` + lines.join('\\n') } }];"
+      },
+      "id": "format-telegram-digest",
+      "name": "Format Telegram Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Pipeline Config').first().json.telegramChatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "id": "send-telegram-alert",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2688,
+        128
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "when-workflow-fails",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        2416,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=Workflow failed: {{ $json.execution?.error?.message || 'Unknown error' }}",
+        "additionalFields": {}
+      },
+      "id": "send-error-alert",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2688,
+        352
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Hourly Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Remote Tech Jobs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Jobs.cz Listings",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Bazos Classifieds",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch OLX.pl Listings",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Sitemap URLs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract HTML Tables",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Remote Tech Jobs": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Jobs.cz Listings": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch Bazos Classifieds": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch OLX.pl Listings": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Extract Sitemap URLs": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Extract HTML Tables": {
+      "main": [
+        [
+          {
+            "node": "Merge All Feeds",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Merge All Feeds": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Seen Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Seen Items": {
+      "main": [
+        [
+          {
+            "node": "Any New Items?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Items?": {
+      "main": [
+        [
+          {
+            "node": "Format Telegram Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp: Nothing New",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
