@@ -1,67 +1,179 @@
 {
-  "name": "ForgeCrawl: CZ/AT Real Estate Deal Alert Bot (Sreality.cz + Willhaben.at -> Telegram)",
+  "name": "Monitor CZ and AT real estate deals and price drops with Apify, Sheets and Telegram",
   "nodes": [
     {
       "parameters": {
-        "content": "## Central European real estate deal alert bot (CZ + AT)\n\n### How it works\n1. Runs every 30 minutes (or via manual test) and loads your Apify token, Telegram chat ID, search regions, and target price-per-m² thresholds.\n2. Scrapes fresh apartment listings in parallel from **Sreality.cz** (`forgecrawl/sreality-cz-scraper`) and **Willhaben.at** (`forgecrawl/willhaben-at-scraper`) using fast HTTP SSR extraction.\n3. Merges both portal feeds into one normalized stream and filters listings below your `maxCzkPerSqm` and `maxEurPerSqm` limits.\n4. Tracks seen listing IDs in n8n Workflow Static Data with automatic 30-day TTL expiry so you never receive duplicate alerts and state stays bounded.\n5. Sends formatted HTML deal alerts with price/m², area, location, and direct listing links straight to Telegram.\n\n### Setup steps\n- [ ] Paste your Apify API token and `telegramChatId` into the **Config** node.\n- [ ] Customize `srealityRegion`, `srealityType`, `willhabenUrl`, and your `maxCzkPerSqm` / `maxEurPerSqm` limits.\n- [ ] Attach your Telegram Bot credential in **Send Telegram Deal Alert**.\n- [ ] Click **Test workflow** once to confirm alerts arrive, then toggle the workflow active.\n\n### Customization\nAdd city-level `location`, `radiusKm`, or `dispositions` filters in **Scrape Sreality.cz**, or swap Telegram for Slack/Discord notifications.",
-        "height": 560,
+        "content": "## Monitor CZ and AT real estate deals and price drops\n\n### How it works\n1. **Validate and read history**: Checks that required placeholder tokens are replaced, then loads previously seen listings and prices from Google Sheets.\n2. **Scrape CZ and AT portals**: Runs ForgeCrawl `sreality-cz-scraper` and `willhaben-at-scraper` in parallel and merges both feeds.\n3. **Detect price drops and deals**: Normalizes €/m² metrics, compares against Google Sheets history and 30-day TTL cache, and routes listings into Price Drop, Undervalued Deal, or Market Log branches.\n4. **Alert and persist state**: Sends instant Telegram, Slack, and Gmail alerts for matching deals, appends price history to Google Sheets, and captures failures via a dedicated Error Trigger lane.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_TELEGRAM_CHAT_ID`, and `YOUR_SLACK_CHANNEL_ID` in **Config**.\n- [ ] Connect your **Google Sheets**, **Telegram**, **Slack**, and **Gmail** credentials in n8n.\n- [ ] Run **Manual Test Trigger** once to populate the initial `PriceHistory` sheet.\n\n### Customization\nAdjust `maxPricePerSqmEur`, city filters, and `maxPriceEur` in **Config** to match your investment criteria.",
+        "height": 656,
         "width": 464
       },
-      "id": "771e5c07-4b3c-4dca-9da9-e57859d846ae",
+      "id": "sticky-note---overview",
       "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -352,
+        -496,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## Schedule and alert thresholds\n\nTriggers every 30 minutes or manually and defines regions, Apify token, and max price/m² limits.",
-        "height": 528,
-        "width": 480,
+        "content": "## 1. Triggers and config validation\n\nRuns every 30 minutes or manually and aborts early if placeholder tokens remain.",
+        "height": 592,
+        "width": 704,
         "color": 7
       },
-      "id": "491f28b0-0a04-4640-9464-47507b0eb4a4",
-      "name": "Sticky Note - Triggers and config",
+      "id": "sticky-note---triggers-and-validation",
+      "name": "Sticky Note - Triggers and validation",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        176,
+        16,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## Scrape Sreality.cz and Willhaben.at\n\nFetches fresh CZ and AT property listings in parallel via fast SSR HTTP Actors and merges both feeds.",
-        "height": 528,
-        "width": 480,
+        "content": "## 2. Read price history\n\nLoads known listing URLs and prior prices from Google Sheets.",
+        "height": 592,
+        "width": 448,
         "color": 7
       },
-      "id": "fbd14726-d06b-48cd-9a3f-b42495c6d286",
-      "name": "Sticky Note - Portal scraping",
+      "id": "sticky-note---price-history-read",
+      "name": "Sticky Note - Price history read",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        736,
+        768,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## Deduplicate deals and notify Telegram\n\nFilters below-market listings with 30-day TTL deduplication and pushes formatted alerts to Telegram.",
-        "height": 336,
-        "width": 480,
+        "content": "## 3. Scrape CZ and AT portals\n\nFetches live listings from Sreality.cz and Willhaben.at in parallel and merges results.",
+        "height": 592,
+        "width": 688,
         "color": 7
       },
-      "id": "3d714b5a-d58f-46e0-b459-5dca1698b14b",
-      "name": "Sticky Note - Deduplicate and alert",
+      "id": "sticky-note---parallel-portal-scraping",
+      "name": "Sticky Note - Parallel portal scraping",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1296,
-        0
+        1264,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Normalize and detect drops\n\nComputes €/m² metrics, checks 30-day TTL deduplication, and flags price drops.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---normalize-and-detect-drops",
+      "name": "Sticky Note - Normalize and detect drops",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Route deal priority\n\nSplits Price Drops, Undervalued New Deals, and baseline Market Logs.",
+        "height": 592,
+        "width": 512,
+        "color": 7
+      },
+      "id": "sticky-note---tier-routing",
+      "name": "Sticky Note - Tier routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Price drop alerts\n\nFormats discount percentage and notifies Telegram and Slack immediately.",
+        "height": 288,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---price-drop-alerts",
+      "name": "Sticky Note - Price drop alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3296,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Undervalued deal alerts\n\nSends Telegram and Gmail alerts for new listings below target €/m².",
+        "height": 288,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---undervalued-deal-alerts",
+      "name": "Sticky Note - Undervalued deal alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3296,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Persist history to Sheets\n\nAppends all priced deals and market benchmarks to Google Sheets.",
+        "height": 368,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---sheets-persistence",
+      "name": "Sticky Note - Sheets persistence",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4032,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Market summary digest\n\nCompiles a concise batch summary and posts to Telegram.",
+        "height": 256,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---daily-digest",
+      "name": "Sticky Note - Daily digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4032,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 10. Error alerts and recovery\n\nCaptures unhandled pipeline failures via Error Trigger and notifies Telegram and Slack.",
+        "height": 272,
+        "width": 1024,
+        "color": 7
+      },
+      "id": "sticky-note---error-alerts",
+      "name": "Sticky Note - Error alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        544
       ]
     },
     {
@@ -75,24 +187,24 @@
           ]
         }
       },
-      "id": "ac8707af-8972-4d3f-b226-cf84fbb914a9",
+      "id": "every-30-minutes",
       "name": "Every 30 Minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        224,
-        48
+        64,
+        80
       ]
     },
     {
       "parameters": {},
-      "id": "7b60fd84-ba8f-461f-93a5-278adfa392eb",
+      "id": "manual-test-trigger",
       "name": "Manual Test Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        224,
-        240
+        64,
+        272
       ]
     },
     {
@@ -140,19 +252,114 @@
               "name": "maxEurPerSqm",
               "value": 20,
               "type": "number"
+            },
+            {
+              "id": "cfg-googleSheetId",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-slackChannelId",
+              "name": "slackChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-investorEmail",
+              "name": "investorEmail",
+              "value": "YOUR_ALERT_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "cfg-maxPricePerSqmEur",
+              "name": "maxPricePerSqmEur",
+              "value": 4500,
+              "type": "number"
             }
           ]
         },
         "options": {}
       },
-      "id": "1de8ae7e-a62c-4ac2-8d03-7df31e265031",
+      "id": "config",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        464,
-        144
+        288,
+        176
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cfg-apify-ok",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "config-valid?",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Missing APIFY_TOKEN in Config node. Replace YOUR_APIFY_API_TOKEN before running."
+      },
+      "id": "stop-missing-config",
+      "name": "Stop: Missing Config",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PriceHistory",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "read-price-history-sheet",
+      "name": "Read Price History Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        176
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -174,14 +381,15 @@
           "timeout": 140000
         }
       },
-      "id": "ce819641-68f6-4495-a0ae-180f2284aa80",
+      "id": "scrape-srealitycz",
       "name": "Scrape Sreality.cz",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        784,
-        48
-      ]
+        1312,
+        80
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -203,39 +411,295 @@
           "timeout": 140000
         }
       },
-      "id": "76288aa6-9969-4ef4-9bfa-01fb89fc8de8",
+      "id": "scrape-willhabenat",
       "name": "Scrape Willhaben.at",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        784,
-        240
-      ]
+        1312,
+        272
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "mode": "append"
       },
-      "id": "3e0ff190-055d-4f66-9b65-691141f59237",
+      "id": "merge-cz-+-at-feeds",
       "name": "Merge CZ + AT Feeds",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        1024,
-        144
+        1552,
+        176
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Normalize Sreality.cz + Willhaben.at listings, filter by max price/m2, and deduplicate with a 30-day TTL map\nconst cfg = $('Config').first().json;\nconst maxCzkPerSqm = Number(cfg.maxCzkPerSqm || 0);\nconst maxEurPerSqm = Number(cfg.maxEurPerSqm || 0);\n\nconst TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days\nconst MAX_KEYS = 5000;\nconst now = Date.now();\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenListings || typeof staticData.seenListings !== 'object' || Array.isArray(staticData.seenListings)) {\n  staticData.seenListings = {};\n}\n// Migrate legacy seenListingKeys array if upgrading from v1\nif (Array.isArray(staticData.seenListingKeys)) {\n  for (const k of staticData.seenListingKeys) {\n    if (!staticData.seenListings[k]) staticData.seenListings[k] = now;\n  }\n  delete staticData.seenListingKeys;\n}\n// Prune entries older than 30 days\nfor (const [k, ts] of Object.entries(staticData.seenListings)) {\n  if (typeof ts !== 'number' || now - ts > TTL_MS) {\n    delete staticData.seenListings[k];\n  }\n}\n\nfunction escHtml(str) {\n  return String(str || '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n}\n\nconst rawItems = $input.all().map(i => i.json);\nconst newDeals = [];\n\nfor (const item of rawItems) {\n  let portal = '';\n  let uniqueKey = '';\n  let title = '';\n  let priceText = '';\n  let areaSqm = null;\n  let pricePerSqm = null;\n  let pricePerSqmText = 'N/A';\n  let location = '';\n  let extraBadge = '';\n  let url = '';\n  let passesThreshold = true;\n\n  if (item.hashId) {\n    portal = 'CZ | Sreality.cz';\n    uniqueKey = `sreality:${item.hashId}`;\n    title = item.title || 'Sreality listing';\n    areaSqm = item.areaSqm ?? null;\n    pricePerSqm = item.pricePerSqmCzk ?? null;\n    priceText = item.priceCzk ? `${Number(item.priceCzk).toLocaleString('cs-CZ')} Kč` : (item.priceNote || 'Info u RK');\n    pricePerSqmText = pricePerSqm ? `${Number(pricePerSqm).toLocaleString('cs-CZ')} Kč/m²` : 'N/A';\n    location = item.locality || item.region || '';\n    extraBadge = item.disposition ? `Dispozice: ${item.disposition}` : '';\n    url = item.url || '';\n\n    if (maxCzkPerSqm > 0 && pricePerSqm !== null && pricePerSqm > maxCzkPerSqm) {\n      passesThreshold = false;\n    }\n  } else if (item.adId) {\n    portal = 'AT | Willhaben.at';\n    uniqueKey = `willhaben:${item.adId}`;\n    title = item.title || 'Willhaben listing';\n    areaSqm = item.areaSqm ?? null;\n    pricePerSqm = item.pricePerSqm ?? null;\n    priceText = item.priceDisplay || (item.price ? `€ ${Number(item.price).toLocaleString('de-AT')}` : 'Auf Anfrage');\n    pricePerSqmText = pricePerSqm ? `€ ${pricePerSqm}/m²` : 'N/A';\n    location = item.location || [item.postcode, item.district].filter(Boolean).join(' ');\n    extraBadge = item.sellerType === 'private' ? 'Privat (provisionsfrei?)' : (item.sellerType || '');\n    url = item.url || '';\n\n    if (maxEurPerSqm > 0 && pricePerSqm !== null && pricePerSqm > maxEurPerSqm) {\n      passesThreshold = false;\n    }\n  } else {\n    continue;\n  }\n\n  if (staticData.seenListings[uniqueKey]) {\n    staticData.seenListings[uniqueKey] = now; // refresh active listing TTL\n    continue;\n  }\n  staticData.seenListings[uniqueKey] = now;\n  if (!passesThreshold) continue;\n\n  const lines = [\n    `<b>🏠 [${escHtml(portal)}]</b>`,\n    `<b>${escHtml(title)}</b>`,\n    ``,\n    `💰 <b>Cena:</b> ${escHtml(priceText)}`,\n    `📐 <b>Plocha:</b> ${areaSqm !== null ? `${areaSqm} m²` : 'N/A'} (${escHtml(pricePerSqmText)})`,\n    `📍 <b>Lokalita:</b> ${escHtml(location || 'Neuvedeno')}`,\n  ];\n  if (extraBadge) lines.push(`🏷️ <b>Info:</b> ${escHtml(extraBadge)}`);\n  if (url) lines.push(``, `👉 <a href=\"${escHtml(url)}\">Otevřít inzerát</a>`);\n\n  newDeals.push({\n    json: {\n      uniqueKey,\n      portal,\n      title,\n      priceText,\n      areaSqm,\n      pricePerSqm,\n      location,\n      url,\n      telegramHtml: lines.join('\\n'),\n    }\n  });\n}\n\n// Hard safety cap (keep most recently seen MAX_KEYS entries)\nconst entries = Object.entries(staticData.seenListings);\nif (entries.length > MAX_KEYS) {\n  entries.sort((a, b) => b[1] - a[1]);\n  staticData.seenListings = Object.fromEntries(entries.slice(0, MAX_KEYS));\n}\n\nreturn newDeals;\n"
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-listings",
+              "leftValue": "={{ Boolean($json.url || $json.detailUrl) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
-      "id": "98984ed6-904d-4d32-a6fd-61b950d6dfee",
-      "name": "Deduplicate & Filter Deals",
+      "id": "any-listings-returned?",
+      "name": "Any Listings Returned?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1776,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst cfg = $('Config').first().json;\nconst out = [];\nfor (const item of items) {\n  const url = item.url || item.detailUrl || '';\n  if (!url) continue;\n  const priceEur = Number(item.priceEur ?? item.price ?? 0);\n  const areaSqm = Number(item.areaSqm ?? item.usableArea ?? item.size ?? 0);\n  const pricePerSqmEur = areaSqm > 0 && priceEur > 0 ? Math.round(priceEur / areaSqm) : null;\n  out.push({\n    json: {\n      ...item,\n      url,\n      portal: item.portal || (url.includes('willhaben') ? 'willhaben.at' : 'sreality.cz'),\n      priceEur,\n      areaSqm,\n      pricePerSqmEur,\n      maxTargetSqm: Number(cfg.maxPricePerSqmEur || 4500),\n      scrapedAt: new Date().toISOString(),\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "normalize-&-compute-price-m²",
+      "name": "Normalize & Compute Price/m²",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1344,
-        144
+        2048,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst histMap = new Map();\ntry {\n  for (const row of $('Read Price History Sheet').all()) {\n    const u = String(row.json?.url || '').trim();\n    if (u) histMap.set(u, Number(row.json?.priceEur || 0));\n  }\n} catch (_) {}\n\nconst store = $getWorkflowStaticData('global');\nif (!store.seenMap || typeof store.seenMap !== 'object') store.seenMap = {};\nconst now = Date.now();\nconst TTL_MS = 30 * 24 * 60 * 60 * 1000;\nfor (const [k, ts] of Object.entries(store.seenMap)) {\n  if (now - Number(ts) > TTL_MS) delete store.seenMap[k];\n}\n\nconst results = [];\nfor (const item of items) {\n  const prevPrice = histMap.get(item.url);\n  const isPriceDrop = Boolean(prevPrice && item.priceEur > 0 && item.priceEur < prevPrice * 0.97);\n  const isNew = !histMap.has(item.url) && !store.seenMap[item.url];\n  const isUndervalued = Boolean(item.pricePerSqmEur && item.pricePerSqmEur <= item.maxTargetSqm);\n  store.seenMap[item.url] = now;\n  const dealTier = isPriceDrop ? 'price_drop' : (isNew && isUndervalued ? 'undervalued_new' : 'market_log');\n  results.push({\n    json: {\n      ...item,\n      previousPriceEur: prevPrice || null,\n      dropPct: isPriceDrop ? Math.round(((prevPrice - item.priceEur) / prevPrice) * 1000) / 10 : 0,\n      dealTier,\n    }\n  });\n}\nreturn results;"
+      },
+      "id": "deduplicate-&-detect-price-drops",
+      "name": "Deduplicate & Detect Price Drops",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-deal-tier",
+              "leftValue": "={{ Boolean($json.url) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "any-actionable-deals?",
+      "name": "Any Actionable Deals?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2496,
+        176
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "noop-empty-feed",
+      "name": "NoOp: Empty Feed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r-drop",
+                    "leftValue": "={{ $json.dealTier }}",
+                    "rightValue": "price_drop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "price_drop"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r-new",
+                    "leftValue": "={{ $json.dealTier }}",
+                    "rightValue": "undervalued_new",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "undervalued_new"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r-log",
+                    "leftValue": "={{ $json.dealTier }}",
+                    "rightValue": "market_log",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "market_log"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route-deal-priority",
+      "name": "Route Deal Priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2784,
+        176
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "noop-skip-unmatched",
+      "name": "NoOp: Skip Unmatched",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ...i.json, alertMsg: `PRICE DROP -${i.json.dropPct}% (${i.json.portal}): ${i.json.title || 'Listing'} — €${i.json.priceEur} (was €${i.json.previousPriceEur}) | ${i.json.url}` } }));"
+      },
+      "id": "format-price-drop-alert",
+      "name": "Format Price Drop Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3344,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.alertMsg }}",
+        "additionalFields": {}
+      },
+      "id": "send-telegram-price-drop",
+      "name": "Send Telegram Price Drop",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3568,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.alertMsg }}",
+        "otherOptions": {}
+      },
+      "id": "send-slack-price-drop",
+      "name": "Send Slack Price Drop",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3792,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(i => ({ json: { ...i.json, dealMsg: `NEW DEAL (${i.json.portal}): ${i.json.title || 'Listing'} — €${i.json.priceEur} (€${i.json.pricePerSqmEur}/m²) | ${i.json.url}` } }));"
+      },
+      "id": "format-new-deal-alert",
+      "name": "Format New Deal Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3344,
+        384
       ]
     },
     {
@@ -247,14 +711,180 @@
           "disable_web_page_preview": false
         }
       },
-      "id": "f61cacb5-78d4-4e50-8531-86dc99f04b73",
+      "id": "send-telegram-deal-alert",
       "name": "Send Telegram Deal Alert",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1584,
-        144
+        3568,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').first().json.investorEmail }}",
+        "subject": "=New CE Real Estate Deal: {{ $json.portal }} (€{{ $json.pricePerSqmEur }}/m²)",
+        "message": "={{ $json.dealMsg }}",
+        "options": {}
+      },
+      "id": "email-investor-alert",
+      "name": "Email Investor Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3792,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PriceHistory",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "append-to-price-history-sheet",
+      "name": "Append to Price History Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4128,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "MarketBenchmarks",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "log-market-benchmark",
+      "name": "Log Market Benchmark",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4448,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst avgSqm = Math.round(items.reduce((s, x) => s + (x.pricePerSqmEur || 0), 0) / items.length);\nreturn [{ json: { digestText: `CE Real Estate Scan: ${items.length} listings checked | Avg €${avgSqm}/m²` } }];"
+      },
+      "id": "build-market-digest",
+      "name": "Build Market Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4128,
+        432
       ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.digestText }}",
+        "additionalFields": {}
+      },
+      "id": "post-daily-market-digest",
+      "name": "Post Daily Market Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4448,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "when-workflow-fails",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        96,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first()?.json || {};\nreturn [{ json: { errMsg: `Real Estate Monitor failed at ${err.execution?.lastNodeExecuted || 'unknown'}: ${err.execution?.error?.message || 'unknown error'}` } }];"
+      },
+      "id": "format-error-context",
+      "name": "Format Error Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.errMsg }}",
+        "additionalFields": {}
+      },
+      "id": "send-error-alert-on-telegram",
+      "name": "Send Error Alert on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        688
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.errMsg }}",
+        "otherOptions": {}
+      },
+      "id": "send-error-alert-on-slack",
+      "name": "Send Error Alert on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        688
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -281,6 +911,35 @@
       ]
     },
     "Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Read Price History Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Price History Sheet": {
       "main": [
         [
           {
@@ -322,18 +981,218 @@
       "main": [
         [
           {
-            "node": "Deduplicate & Filter Deals",
+            "node": "Any Listings Returned?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Deduplicate & Filter Deals": {
+    "Any Listings Returned?": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Compute Price/m²",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp: Empty Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Compute Price/m²": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Detect Price Drops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Detect Price Drops": {
+      "main": [
+        [
+          {
+            "node": "Any Actionable Deals?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Actionable Deals?": {
+      "main": [
+        [
+          {
+            "node": "Route Deal Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp: Empty Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Deal Priority": {
+      "main": [
+        [
+          {
+            "node": "Format Price Drop Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format New Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Market Benchmark",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp: Skip Unmatched",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Price Drop Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Price Drop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Price Drop": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Price Drop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Slack Price Drop": {
+      "main": [
+        [
+          {
+            "node": "Append to Price History Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format New Deal Alert": {
       "main": [
         [
           {
             "node": "Send Telegram Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Deal Alert": {
+      "main": [
+        [
+          {
+            "node": "Email Investor Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Investor Alert": {
+      "main": [
+        [
+          {
+            "node": "Append to Price History Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Market Benchmark": {
+      "main": [
+        [
+          {
+            "node": "Build Market Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Market Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Daily Market Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Format Error Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Context": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Error Alert on Telegram": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert on Slack",
             "type": "main",
             "index": 0
           }
