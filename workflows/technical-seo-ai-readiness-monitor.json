@@ -1,0 +1,708 @@
+{
+  "name": "Weekly Technical SEO, AI Readiness & Domain Health Monitor (5 Apify Actors)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly technical SEO, AI readiness, and domain health monitor\n\n### How it works\n1. **Configure and validate**: Loads your Apify token, target domain/URLs, and Slack target, stopping early if placeholders remain.\n2. **Run HTTP-first SEO & AI audits**: Executes `ai-readiness-auditor` (`llms.txt`, `GPTBot`/`ClaudeBot`), `domain-intel-profiler` (`SPF`/`DMARC`/`TLS`), `url-redirect-auditor`, and `og-metadata-extractor` in parallel.\n3. **Capture visual snapshot**: Runs `webpage-screenshot-pdf` via Playwright to store a full-page PNG/PDF snapshot in Apify Key-Value Store.\n4. **Filter and alert**: Summarizes audit findings to Slack and catches pipeline errors via an Error Trigger lane.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN` and `YOUR_SLACK_CHANNEL_ID` in **Pipeline Config**.\n- [ ] Connect your **Slack** credential in n8n.\n- [ ] Run **Manual Trigger** once to verify all five Apify Actors.\n\n### Customization\nSwap `targetUrl` in **Pipeline Config** for a Google Sheet or Webhook to audit client sites automatically.",
+        "height": 624,
+        "width": 464
+      },
+      "id": "sticky-note---overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Triggers and config validation\n\nStarts weekly or manually and stops early if APIFY_TOKEN is still a placeholder.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---triggers-and-config",
+      "name": "Sticky Note - Triggers and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. AI Readiness & Domain Intel\n\nChecks llms.txt, GPTBot rules, SPF/DMARC, TLS, and security headers.",
+        "height": 368,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---ai-and-domain-audits",
+      "name": "Sticky Note - AI and Domain audits",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Redirects, OG & Screenshot\n\nAudits redirect chains, OpenGraph/JSON-LD, and captures a PNG/PDF snapshot.",
+        "height": 480,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---redirects,-og-and-pdf",
+      "name": "Sticky Note - Redirects, OG and PDF",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Merge & normalize findings\n\nCombines all five audit outputs into one structured summary.",
+        "height": 592,
+        "width": 720,
+        "color": 7
+      },
+      "id": "sticky-note---merge-and-summarize",
+      "name": "Sticky Note - Merge and summarize",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Filter audit results\n\nEnsures at least one audit record returned before alerting.",
+        "height": 592,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---filter-non-empty",
+      "name": "Sticky Note - Filter non-empty",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Slack report & Error Trigger\n\nPosts the audit summary to Slack and captures errors via Error Trigger.",
+        "height": 592,
+        "width": 624,
+        "color": 7
+      },
+      "id": "sticky-note---slack-and-error-alerts",
+      "name": "Sticky Note - Slack and error alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "weekly-seo-trigger",
+      "name": "Weekly SEO Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "slackChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "targetUrl",
+              "value": "https://apify.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "pipeline-config",
+      "name": "Pipeline Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "chk",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "config-valid?",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Replace YOUR_APIFY_API_TOKEN in Pipeline Config before running."
+      },
+      "id": "stop:-missing-token",
+      "name": "Stop: Missing Token",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~ai-readiness-auditor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.targetUrl] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "audit-ai-readiness-&-llmstxt",
+      "name": "Audit AI Readiness & llms.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~domain-intel-profiler/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.targetUrl] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "profile-domain-dns-&-tls",
+      "name": "Profile Domain DNS & TLS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~url-redirect-auditor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.targetUrl] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "audit-redirect-chains",
+      "name": "Audit Redirect Chains",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        464
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~og-metadata-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.targetUrl] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "extract-og-&-json-ld",
+      "name": "Extract OG & JSON-LD",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        576
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~webpage-screenshot-pdf/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.targetUrl], format: \"png\" }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "capture-png-&-pdf-snapshot",
+      "name": "Capture PNG & PDF Snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        688
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "merge-seo-audits",
+      "name": "Merge SEO Audits",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nreturn [{ json: { count: items.length, target: $('Pipeline Config').first().json.targetUrl, summary: `Technical SEO & AI Audit completed for ${$('Pipeline Config').first().json.targetUrl} (${items.length} audit records).` } }];"
+      },
+      "id": "summarize-audit-results",
+      "name": "Summarize Audit Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ok",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "has-results?",
+      "name": "Has Results?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2048,
+        176
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "noop:-empty-audit",
+      "name": "NoOp: Empty Audit",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "id": "format-slack-report",
+      "name": "Format Slack Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Pipeline Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.summary }}",
+        "otherOptions": {}
+      },
+      "id": "send-slack-audit-report",
+      "name": "Send Slack Audit Report",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        128
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "when-workflow-fails",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        2416,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=SEO Audit failed: {{ $json.execution?.error?.message || 'Unknown error' }}",
+        "otherOptions": {}
+      },
+      "id": "send-slack-error-alert",
+      "name": "Send Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        352
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Weekly SEO Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Audit AI Readiness & llms.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Profile Domain DNS & TLS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Audit Redirect Chains",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract OG & JSON-LD",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Capture PNG & PDF Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit AI Readiness & llms.txt": {
+      "main": [
+        [
+          {
+            "node": "Merge SEO Audits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Domain DNS & TLS": {
+      "main": [
+        [
+          {
+            "node": "Merge SEO Audits",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Audit Redirect Chains": {
+      "main": [
+        [
+          {
+            "node": "Merge SEO Audits",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Extract OG & JSON-LD": {
+      "main": [
+        [
+          {
+            "node": "Merge SEO Audits",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Capture PNG & PDF Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Merge SEO Audits",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Merge SEO Audits": {
+      "main": [
+        [
+          {
+            "node": "Summarize Audit Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Audit Results": {
+      "main": [
+        [
+          {
+            "node": "Has Results?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Results?": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp: Empty Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Report": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Audit Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
