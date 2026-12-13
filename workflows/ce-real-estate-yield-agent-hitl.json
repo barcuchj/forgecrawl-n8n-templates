@@ -1,0 +1,1810 @@
+{
+  "name": "Analyze Central European real estate yields and price drops with Apify, AI Agent, Google Sheets and Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Analyze Central European real estate yields and price drops with AI\n\n### How it works\n1. **Dual intake and config check**: Runs every Monday and Thursday or on demand from an n8n Form, validates your Apify token and Sheet ID, and stops early if placeholders remain.\n2. **Read history and scrape four portals**: Loads prior listing prices and city rent benchmarks from Google Sheets, then scrapes Willhaben.at (AT), Sreality.cz (CZ), Bezrealitky.cz (CZ direct owners), and Otodom.pl (PL) in parallel via Apify.\n3. **Compute yields, price drops, and AI thesis**: Normalizes EUR/m², calculates gross annual rental yield and price drops against history, and loops promising deals through an AI Investment Agent equipped with Think, live ECB FX, and city benchmark tools.\n4. **Deliver HTML dossier and HITL approval**: Generates a white-label HTML investment brief, saves every listing to Google Sheets, posts Telegram alerts, and triggers a human-in-the-loop Gmail approval subflow that creates a safe broker inquiry draft only when you approve.\n\n### Setup steps\n- [ ] Create a Google Sheet with tabs `PriceHistory`, `RentBenchmarks`, and `Decisions`, then select it in the Google Sheets nodes.\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_REVIEWER_EMAIL`, and `YOUR_TELEGRAM_CHAT_ID` in **Set Investment Criteria**.\n- [ ] Connect your **OpenAI**, **Google Sheets**, **Gmail**, and **Telegram** credentials in n8n.\n- [ ] Select this workflow as its own **Error workflow** in workflow settings, then run **On-Demand Deal Search Form** once to test end-to-end.\n\n### Customization\nAdjust target cities, `maxPricePerSqmEur`, `minGrossYieldPct`, and `minRuleScore` in **Set Investment Criteria** or refine the analyst rubric in **Research Deal (AI Investment Agent)**.",
+        "height": 688,
+        "width": 480
+      },
+      "id": "sticky-note---overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Dual intake and config guard\n\nRuns twice weekly or via an interactive Form and stops early if placeholder tokens remain.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---1-intake-and-validation",
+      "name": "Sticky Note - 1 Intake and validation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Read price history & rent benchmarks\n\nLoads known listing prices and city €/m² rent benchmarks from Google Sheets.",
+        "height": 592,
+        "width": 464,
+        "color": 7
+      },
+      "id": "sticky-note---2-read-sheets-state",
+      "name": "Sticky Note - 2 Read Sheets state",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3a. Scrape Willhaben.at & Sreality.cz\n\nFetches live Austrian and Czech apartment listings in parallel via Apify.",
+        "height": 336,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---3a-scrape-at-and-cz",
+      "name": "Sticky Note - 3a Scrape AT and CZ",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3b. Scrape Bezrealitky.cz, Otodom.pl & Merge\n\nFetches direct-owner Czech and Polish listings and merges all four portals.",
+        "height": 368,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---3b-scrape-direct-and-pl",
+      "name": "Sticky Note - 3b Scrape Direct and PL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. FX, yield & price-drop engine\n\nNormalizes EUR/m², calculates gross annual yield, detects >=3% drops, and emails if empty.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---4-yield-and-price-drop-engine",
+      "name": "Sticky Note - 4 Yield and price drop engine",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Rule scoring & batch loop\n\nSeparates baseline logs from promising deals and loops top candidates one by one.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---5-deterministic-filter-and-loop",
+      "name": "Sticky Note - 5 Deterministic filter and loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6a. AI Investment Analyst Agent\n\nSynthesizes structured deal scores, red flags, and broker inquiry emails.",
+        "height": 320,
+        "width": 848,
+        "color": 7
+      },
+      "id": "sticky-note---6a-ai-agent-and-parser",
+      "name": "Sticky Note - 6a AI Agent and parser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3488,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6b. Live ECB FX, Benchmark & Think tools\n\nGives the AI Agent real-time FX rates and 13-city Central European yield benchmarks.",
+        "height": 304,
+        "width": 848,
+        "color": 7
+      },
+      "id": "sticky-note---6b-live-tools-and-think",
+      "name": "Sticky Note - 6b Live tools and Think",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3488,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Persist to Sheets & HTML dossier\n\nUpserts every analyzed deal to Google Sheets and generates a white-label HTML report file.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---7-save-crm-and-build-html",
+      "name": "Sticky Note - 7 Save CRM and build HTML",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4384,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Executive brief & HITL trigger\n\nEmails the daily brief with HTML attachment and triggers human review for top deals.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---8-summary-and-review-trigger",
+      "name": "Sticky Note - 8 Summary and review trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5136,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Instant Telegram deal alerts\n\nFormats high-score deals and price drops and pushes instant Telegram alerts.",
+        "height": 592,
+        "width": 544,
+        "color": 7
+      },
+      "id": "sticky-note---9-instant-telegram-alerts",
+      "name": "Sticky Note - 9 Instant Telegram alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5888,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 10a. HITL approval request\n\nWaits for investor approve/skip click inside Gmail before taking action.",
+        "height": 384,
+        "width": 720,
+        "color": 7
+      },
+      "id": "sticky-note---10a-hitl-approval-request",
+      "name": "Sticky Note - 10a HITL approval request",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 10b. Broker draft & decision log\n\nCreates a safe Gmail draft on approval and logs every decision to Google Sheets.",
+        "height": 384,
+        "width": 512,
+        "color": 7
+      },
+      "id": "sticky-note---10b-draft-and-decision-log",
+      "name": "Sticky Note - 10b Draft and decision log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11. Dedicated error alerts & recovery\n\nCaptures unhandled pipeline errors via Error Trigger and emails a diagnostic alert.",
+        "height": 384,
+        "width": 864,
+        "color": 7
+      },
+      "id": "sticky-note---11-error-alerts",
+      "name": "Sticky Note - 11 Error alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1,4"
+            }
+          ]
+        }
+      },
+      "id": "every-monday-and-thursday-at-8",
+      "name": "Every Monday & Thursday at 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Central European Real Estate Deal Scan",
+        "formDescription": "Run an on-demand yield and price-drop scan across Willhaben.at, Sreality.cz, Bezrealitky.cz, and Otodom.pl.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Target City",
+              "placeholder": "e.g. Vienna, Prague, Brno, Warsaw",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Max Price per sqm (EUR)",
+              "fieldType": "number",
+              "placeholder": "5500"
+            },
+            {
+              "fieldLabel": "Min Gross Yield (%)",
+              "fieldType": "number",
+              "placeholder": "4.0"
+            },
+            {
+              "fieldLabel": "Reviewer Email",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Scan started. Your HTML investment dossier and approval links will arrive by email shortly."
+            }
+          }
+        }
+      },
+      "id": "on-demand-deal-search-form",
+      "name": "On-Demand Deal Search Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "reviewerEmail",
+              "value": "={{ $json['Reviewer Email'] || 'YOUR_REVIEWER_EMAIL' }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "c5",
+              "name": "targetCity",
+              "value": "={{ $json['Target City'] || 'Praha' }}",
+              "type": "string"
+            },
+            {
+              "id": "c6",
+              "name": "maxPricePerSqmEur",
+              "value": "={{ Number($json['Max Price per sqm (EUR)'] || 5500) }}",
+              "type": "number"
+            },
+            {
+              "id": "c7",
+              "name": "minGrossYieldPct",
+              "value": "={{ Number($json['Min Gross Yield (%)'] || 4.0) }}",
+              "type": "number"
+            },
+            {
+              "id": "c8",
+              "name": "minRuleScore",
+              "value": 55,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-investment-criteria",
+      "name": "Set Investment Criteria",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "chk-apify",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "chk-sheet",
+              "leftValue": "={{ $json.googleSheetId }}",
+              "rightValue": "YOUR_GOOGLE_SHEET_ID",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "config-valid?",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Replace YOUR_APIFY_API_TOKEN and YOUR_GOOGLE_SHEET_ID in Set Investment Criteria before running."
+      },
+      "id": "stop-missing-config",
+      "name": "Stop: Missing Config",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Investment Criteria').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PriceHistory",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "read-known-price-history",
+      "name": "Read Known Price History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        848,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Investment Criteria').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "RentBenchmarks",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "read-city-rent-benchmarks",
+      "name": "Read City Rent Benchmarks",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~willhaben-at-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Investment Criteria').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ category: \"eigentumswohnung\", region: \"wien\", maxItems: 20 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-willhabenat-at",
+      "name": "Scrape Willhaben.at (AT)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~sreality-cz-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Investment Criteria').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ categoryType: \"prodej\", categoryMain: \"byty\", region: \"praha\", maxItems: 20 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-srealitycz-cz",
+      "name": "Scrape Sreality.cz (CZ)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~bezrealitky-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Investment Criteria').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ offerType: \"PRODEJ\", estateType: \"BYT\", location: \"Praha\", maxItems: 20 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-bezrealitkycz-cz-direct",
+      "name": "Scrape Bezrealitky.cz (CZ Direct)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~otodom-pl-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Investment Criteria').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ transaction: \"sell\", propertyType: \"flat\", city: \"warszawa\", maxItems: 20 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-otodompl-pl",
+      "name": "Scrape Otodom.pl (PL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "merge-all-4-portals",
+      "name": "Merge All 4 Portals",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1776,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Set Investment Criteria').first().json;\nconst rentBenchmarks = {\n  praha: 19.50, prague: 19.50, brno: 16.51, ostrava: 10.40, plzen: 13.43,\n  wien: 22.70, vienna: 22.70, graz: 15.09, linz: 16.43, salzburg: 23.56,\n  warszawa: 19.61, warsaw: 19.61, wroclaw: 14.91, krakow: 16.80\n};\ntry {\n  for (const row of $('Read City Rent Benchmarks').all()) {\n    const c = String(row.json?.city || '').trim().toLowerCase();\n    const r = Number(row.json?.medianRentEurSqm || 0);\n    if (c && r > 0) rentBenchmarks[c] = r;\n  }\n} catch (_) {}\n\nconst FX = { EUR: 1, CZK: 25.2, PLN: 4.28 };\nconst out = [];\nfor (const raw of $input.all().map(i => i.json)) {\n  const url = String(raw.url || raw.detailUrl || '').trim();\n  if (!url) continue;\n  const currency = String(raw.currency || (url.includes('sreality') || url.includes('bezrealitky') ? 'CZK' : (url.includes('otodom') ? 'PLN' : 'EUR'))).toUpperCase();\n  const rawPrice = Number(raw.priceEur ?? raw.price ?? 0);\n  const priceEur = raw.priceEur ? Number(raw.priceEur) : (FX[currency] ? Math.round(rawPrice / FX[currency]) : rawPrice);\n  const areaSqm = Number(raw.areaSqm ?? raw.usableArea ?? raw.size ?? 0);\n  if (priceEur <= 0 || areaSqm <= 10) continue;\n  const pricePerSqmEur = Math.round(priceEur / areaSqm);\n  const cityRaw = String(raw.city || raw.locality || raw.location || cfg.targetCity || 'praha');\n  const cityKey = cityRaw.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\n  const matchedCity = Object.keys(rentBenchmarks).find(k => cityKey.includes(k)) || 'praha';\n  const estRentSqm = rentBenchmarks[matchedCity] || 18.0;\n  const grossYieldPct = Math.round(((estRentSqm * 12) / pricePerSqmEur) * 10000) / 100;\n  const paybackYears = grossYieldPct > 0 ? Math.round((100 / grossYieldPct) * 10) / 10 : 99;\n  const portal = url.includes('willhaben') ? 'willhaben.at' : (url.includes('bezrealitky') ? 'bezrealitky.cz' : (url.includes('otodom') ? 'otodom.pl' : 'sreality.cz'));\n  out.push({\n    json: {\n      url,\n      portal,\n      title: String(raw.title || raw.name || 'Apartment Listing'),\n      city: cityRaw,\n      matchedCity,\n      priceEur,\n      areaSqm,\n      pricePerSqmEur,\n      estRentSqm,\n      grossYieldPct,\n      paybackYears,\n      isDirectOwner: portal === 'bezrealitky.cz' || Boolean(raw.isPrivateSeller),\n      scrapedAt: new Date().toISOString(),\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "normalize-fx-and-compute-gross-yield",
+      "name": "Normalize FX & Compute Gross Yield",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Set Investment Criteria').first().json;\nconst maxSqm = Number(cfg.maxPricePerSqmEur || 5500);\nconst minYield = Number(cfg.minGrossYieldPct || 4.0);\n\nconst histMap = new Map();\ntry {\n  for (const row of $('Read Known Price History').all()) {\n    const u = String(row.json?.url || '').trim();\n    const p = Number(row.json?.priceEur || 0);\n    if (u && p > 0) histMap.set(u, p);\n  }\n} catch (_) {}\n\nconst store = $getWorkflowStaticData('global');\nif (!store.seen || typeof store.seen !== 'object') store.seen = {};\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.seen)) {\n  if (now - Number(ts) > 30 * 86400000) delete store.seen[k];\n}\n\nconst out = [];\nfor (const item of $input.all().map(i => i.json)) {\n  const prevPrice = histMap.get(item.url) || null;\n  const isPriceDrop = Boolean(prevPrice && item.priceEur < prevPrice * 0.97);\n  const dropPct = isPriceDrop ? Math.round(((prevPrice - item.priceEur) / prevPrice) * 1000) / 10 : 0;\n  const isNew = !prevPrice && !store.seen[item.url];\n  if (!isNew && !isPriceDrop) continue;\n  store.seen[item.url] = now;\n\n  let score = 35;\n  const reasons = [];\n  if (item.grossYieldPct >= minYield) { score += 25; reasons.push(`Yield ${item.grossYieldPct}% >= ${minYield}%`); }\n  if (item.pricePerSqmEur <= maxSqm) { score += 20; reasons.push(`Price €${item.pricePerSqmEur}/m² <= €${maxSqm}`); }\n  if (isPriceDrop) { score += 20; reasons.push(`Price drop -${dropPct}%`); }\n  if (item.isDirectOwner) { score += 10; reasons.push('Direct owner / zero commission'); }\n  score = Math.min(100, score);\n\n  out.push({\n    json: {\n      ...item,\n      previousPriceEur: prevPrice,\n      isPriceDrop,\n      dropPct,\n      ruleScore: score,\n      ruleReasons: reasons.join('; ') || 'Baseline market listing',\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "compare-history-and-detect-price-drops",
+      "name": "Compare History & Detect Price Drops",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-url",
+              "leftValue": "={{ Boolean($json.url) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "any-new-or-dropped-listings?",
+      "name": "Any New or Dropped Listings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Investment Criteria').first().json.reviewerEmail }}",
+        "subject": "CE Real Estate Scan: No new deals or price drops today",
+        "message": "All 4 portals (Willhaben.at, Sreality.cz, Bezrealitky.cz, Otodom.pl) were scanned cleanly with zero new or price-dropped listings matching your history filter.",
+        "options": {}
+      },
+      "id": "email-no-new-deals-today",
+      "name": "Email: No New Deals Today",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2512,
+        352
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "worth-ai",
+              "leftValue": "={{ Number($json.ruleScore || 0) >= Number($('Set Investment Criteria').first().json.minRuleScore || 55) || Boolean($json.isPriceDrop) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "worth-ai-due-diligence?",
+      "name": "Worth AI Due Diligence?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2800,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "loop-over-top-deals",
+      "name": "Loop Over Top Deals",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3040,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ro1",
+              "name": "aiFitScore",
+              "value": "={{ $json.ruleScore }}",
+              "type": "number"
+            },
+            {
+              "id": "ro2",
+              "name": "aiSummary",
+              "value": "={{ 'Rules-only baseline: ' + $json.ruleReasons }}",
+              "type": "string"
+            },
+            {
+              "id": "ro3",
+              "name": "needsHumanReview",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "build-rules-only-record",
+      "name": "Build Rules-Only Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3040,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-ai-and-rules-records",
+      "name": "Merge AI & Rules Records",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        3296,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Analyze this Central European real estate listing:\\nPortal: ' + $json.portal + '\\nTitle: ' + $json.title + '\\nCity: ' + $json.city + '\\nPrice: €' + $json.priceEur + ' (€' + $json.pricePerSqmEur + '/m², ' + $json.areaSqm + ' m²)\\nEstimated Gross Annual Yield: ' + $json.grossYieldPct + '% (Payback: ' + $json.paybackYears + ' yrs)\\nPrice Drop: ' + ($json.isPriceDrop ? '-' + $json.dropPct + '%' : 'None') + '\\nRule Score: ' + $json.ruleScore + '/100 (' + $json.ruleReasons + ')\\nURL: ' + $json.url + '\\n\\nUse your tools to cross-check live EUR FX rates and Central European city rent benchmarks, then produce a structured investment thesis and a polite broker/owner inquiry email.' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a conservative Central European residential real estate analyst. Cite concrete EUR/m² and gross yield numbers, highlight red flags (HOA fees, vacancy, renovation risk), suggest a realistic negotiation offer in EUR, and draft a concise inquiry email."
+        }
+      },
+      "id": "research-deal-ai-investment-agent",
+      "name": "Research Deal (AI Investment Agent)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3536,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "openai-chat-model-gpt-4o-mini",
+      "name": "OpenAI Chat Model (gpt-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3856,
+        96
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "think-tool",
+      "name": "Think Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        3552,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.app/latest",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "descriptionType": "manual",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "EUR"
+            },
+            {
+              "name": "to",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('currency', 'Target currency code such as CZK or PLN', 'string') }}"
+            }
+          ]
+        },
+        "toolDescription": "Fetch live European Central Bank EUR exchange rates for CZK or PLN to verify cross-border pricing.",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "live-ecb-fx-rate-tool",
+      "name": "Live ECB FX Rate Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3840,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://barcuchj.github.io/forgecrawl-open-datasets-mcp/data/realestate.json",
+        "descriptionType": "manual",
+        "toolDescription": "Fetch live Central European city median sale EUR/m², rent EUR/m², and gross annual yield benchmarks across 13 CZ/AT/PL cities.",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "city-yield-benchmark-tool",
+      "name": "City Yield Benchmark Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        4128,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"aiFitScore\": 84,\n  \"aiSummary\": \"Strong 4.4% gross yield in Vienna district with 5.2% price reduction.\",\n  \"redFlags\": \"Verify Betriebskosten and energy certificate before viewing.\",\n  \"negotiationOfferEur\": 245000,\n  \"brokerEmailSubject\": \"Viewing & documentation inquiry - 2BR apartment\",\n  \"brokerEmailBody\": \"Hello, I am interested in this listing and would appreciate the floor plan, monthly HOA fees, and viewing availability.\",\n  \"needsHumanReview\": true\n}"
+      },
+      "id": "structured-investment-thesis-parser",
+      "name": "Structured Investment Thesis Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        4144,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "aiFitScore",
+              "value": "={{ $json.output?.aiFitScore ?? $json.aiFitScore ?? $json.ruleScore }}",
+              "type": "number"
+            },
+            {
+              "id": "f2",
+              "name": "aiSummary",
+              "value": "={{ $json.output?.aiSummary ?? $json.aiSummary ?? $json.ruleReasons }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "redFlags",
+              "value": "={{ $json.output?.redFlags ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "negotiationOfferEur",
+              "value": "={{ $json.output?.negotiationOfferEur ?? $json.priceEur }}",
+              "type": "number"
+            },
+            {
+              "id": "f5",
+              "name": "brokerEmailSubject",
+              "value": "={{ $json.output?.brokerEmailSubject ?? ('Inquiry: ' + $json.title) }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "brokerEmailBody",
+              "value": "={{ $json.output?.brokerEmailBody ?? ('Hello, I would like more details on ' + $json.url) }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "needsHumanReview",
+              "value": "={{ Boolean($json.output?.needsHumanReview || $json.isPriceDrop || ($json.output?.aiFitScore ?? $json.ruleScore) >= 75) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f8",
+              "name": "reviewerEmail",
+              "value": "={{ $('Set Investment Criteria').first().json.reviewerEmail }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "assemble-final-deal-record",
+      "name": "Assemble Final Deal Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4432,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Investment Criteria').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PriceHistory",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "save-all-listings-to-google-sheets",
+      "name": "Save All Listings to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4640,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst dateStr = new Date().toISOString().slice(0, 10);\nconst trs = rows.map(r => `<tr>\n  <td>${r.portal || ''}</td>\n  <td><a href=\"${r.url || '#'}\">${String(r.title || 'Listing').slice(0, 60)}</a></td>\n  <td>${r.city || ''}</td>\n  <td>€${r.priceEur || 0}</td>\n  <td>€${r.pricePerSqmEur || 0}/m²</td>\n  <td><strong>${r.grossYieldPct || 0}%</strong></td>\n  <td>${r.isPriceDrop ? '-' + r.dropPct + '%' : 'New'}</td>\n  <td>${r.aiFitScore ?? r.ruleScore ?? 0}/100</td>\n  <td>${r.aiSummary || r.ruleReasons || ''}</td>\n</tr>`).join('\\n');\n\nconst html = `<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>CE Real Estate Investment Dossier ${dateStr}</title>\n<style>body{font-family:system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#111}\ntable{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px;text-align:left}\nth{background:#f5f7fa}</style></head>\n<body><h1>Central European Real Estate Investment Dossier (${dateStr})</h1>\n<p>Tracked portals: Willhaben.at, Sreality.cz, Bezrealitky.cz, Otodom.pl | Deals analyzed: ${rows.length}</p>\n<table><thead><tr><th>Portal</th><th>Listing</th><th>City</th><th>Price</th><th>EUR/m²</th><th>Gross Yield</th><th>Status</th><th>Score</th><th>Analyst Notes</th></tr></thead>\n<tbody>${trs}</tbody></table></body></html>`;\n\nreturn [{ json: { report_filename: `ce-real-estate-dossier-${dateStr}.html`, report_html: html, totalDeals: rows.length } }];"
+      },
+      "id": "build-white-label-html-dossier",
+      "name": "Build White-Label HTML Dossier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4848,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "report_html",
+        "binaryPropertyName": "data",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "={{ $json.report_filename }}"
+        }
+      },
+      "id": "convert-dossier-to-html-file",
+      "name": "Convert Dossier to HTML File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        4848,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hitl-chk",
+              "leftValue": "={{ Boolean($json.needsHumanReview) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-deals-needing-human-review",
+      "name": "Filter Deals Needing Human Review",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        5200,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "schema": [],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "trigger-human-review-subflow",
+      "name": "Trigger Human Review Subflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        5504,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "deals",
+        "options": {}
+      },
+      "id": "aggregate-daily-market-batch",
+      "name": "Aggregate Daily Market Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        5200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Investment Criteria').first().json.reviewerEmail }}",
+        "subject": "=CE Real Estate Investment Brief ({{ $json.totalDeals || ($json.deals || []).length }} deals analyzed)",
+        "message": "Your latest Central European real estate scan across Willhaben.at, Sreality.cz, Bezrealitky.cz, and Otodom.pl is complete. See the attached HTML investment dossier and check your inbox for any high-score deal approval requests.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "id": "email-daily-investment-brief",
+      "name": "Email Daily Investment Brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        5504,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const deals = $input.all().map(i => i.json).filter(d => (d.aiFitScore ?? d.ruleScore ?? 0) >= 70 || d.isPriceDrop);\nif (!deals.length) return [];\nconst lines = deals.slice(0, 8).map(d => `• *${d.portal}* (${d.city}): €${d.priceEur} (€${d.pricePerSqmEur}/m², *${d.grossYieldPct}% yield*) ${d.isPriceDrop ? '[-' + d.dropPct + '% DROP]' : ''} | Score ${d.aiFitScore ?? d.ruleScore}/100\\n  ${d.url}`);\nreturn [{ json: { telegramText: `CE Real Estate Top Deals (${deals.length}):\\n\\n` + lines.join('\\n') } }];"
+      },
+      "id": "format-telegram-deal-alert",
+      "name": "Format Telegram Deal Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5952,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Set Investment Criteria').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramText }}",
+        "additionalFields": {}
+      },
+      "id": "send-telegram-deal-alert",
+      "name": "Send Telegram Deal Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6224,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "when-deal-review-is-requested",
+      "name": "When Deal Review Is Requested",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.reviewerEmail }}",
+        "subject": "={{ 'Deal to approve: ' + $json.city + ' (' + $json.grossYieldPct + '% yield, ' + $json.aiFitScore + '/100)' }}",
+        "message": "={{ 'Portal: ' + $json.portal + '\\nListing: ' + $json.title + '\\nPrice: €' + $json.priceEur + ' (€' + $json.pricePerSqmEur + '/m²)\\nGross Yield: ' + $json.grossYieldPct + '%\\nAI Score: ' + $json.aiFitScore + '/100\\nSummary: ' + $json.aiSummary + '\\nRed Flags: ' + $json.redFlags + '\\nSuggested Offer: €' + $json.negotiationOfferEur + '\\nURL: ' + $json.url + '\\n\\nProposed Broker Inquiry:\\nSubject: ' + $json.brokerEmailSubject + '\\n' + $json.brokerEmailBody }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Create broker draft",
+            "disapproveLabel": "Skip deal"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeUnit": "days",
+              "resumeAmount": 3
+            }
+          }
+        }
+      },
+      "id": "request-approval-by-email",
+      "name": "Request Approval by Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        848
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hitl-ok",
+              "leftValue": "={{ Boolean($json.data?.approved) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "investor-approved?",
+      "name": "Investor Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('When Deal Review Is Requested').item.json.brokerEmailSubject }}",
+        "message": "={{ $('When Deal Review Is Requested').item.json.brokerEmailBody }}",
+        "emailType": "text",
+        "options": {}
+      },
+      "id": "create-broker-inquiry-gmail-draft",
+      "name": "Create Broker Inquiry Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        800
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('When Deal Review Is Requested').item.json.googleSheetId || 'YOUR_GOOGLE_SHEET_ID' }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Decisions",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "save-investor-decision-to-sheets",
+      "name": "Save Investor Decision to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1088,
+        848
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "when-workflow-fails",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "errorSubject",
+              "value": "={{ 'CE Real Estate Workflow Failed: ' + ($json.execution?.lastNodeExecuted || 'Unknown node') }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "errorBody",
+              "value": "={{ 'Node: ' + ($json.execution?.lastNodeExecuted || 'Unknown') + '\\nError: ' + ($json.execution?.error?.message || 'Unknown error') + '\\nExecution URL: ' + ($json.execution?.url || '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-error-alert",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_REVIEWER_EMAIL",
+        "subject": "={{ $json.errorSubject }}",
+        "message": "={{ $json.errorBody }}",
+        "options": {}
+      },
+      "id": "email-pipeline-error-report",
+      "name": "Email Pipeline Error Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1968,
+        848
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every Monday & Thursday at 8": {
+      "main": [
+        [
+          {
+            "node": "Set Investment Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On-Demand Deal Search Form": {
+      "main": [
+        [
+          {
+            "node": "Set Investment Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Investment Criteria": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Read Known Price History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Known Price History": {
+      "main": [
+        [
+          {
+            "node": "Read City Rent Benchmarks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read City Rent Benchmarks": {
+      "main": [
+        [
+          {
+            "node": "Scrape Willhaben.at (AT)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Sreality.cz (CZ)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Bezrealitky.cz (CZ Direct)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Otodom.pl (PL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Willhaben.at (AT)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Portals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Sreality.cz (CZ)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Portals",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Scrape Bezrealitky.cz (CZ Direct)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Portals",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Scrape Otodom.pl (PL)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Portals",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All 4 Portals": {
+      "main": [
+        [
+          {
+            "node": "Normalize FX & Compute Gross Yield",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize FX & Compute Gross Yield": {
+      "main": [
+        [
+          {
+            "node": "Compare History & Detect Price Drops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare History & Detect Price Drops": {
+      "main": [
+        [
+          {
+            "node": "Any New or Dropped Listings?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New or Dropped Listings?": {
+      "main": [
+        [
+          {
+            "node": "Worth AI Due Diligence?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: No New Deals Today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth AI Due Diligence?": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Top Deals",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Rules-Only Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Top Deals": {
+      "main": [
+        [
+          {
+            "node": "Merge AI & Rules Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Research Deal (AI Investment Agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (gpt-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Deal (AI Investment Agent)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Deal (AI Investment Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live ECB FX Rate Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Deal (AI Investment Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "City Yield Benchmark Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Deal (AI Investment Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Investment Thesis Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Research Deal (AI Investment Agent)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Deal (AI Investment Agent)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Top Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Rules-Only Record": {
+      "main": [
+        [
+          {
+            "node": "Merge AI & Rules Records",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge AI & Rules Records": {
+      "main": [
+        [
+          {
+            "node": "Assemble Final Deal Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Final Deal Record": {
+      "main": [
+        [
+          {
+            "node": "Save All Listings to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save All Listings to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build White-Label HTML Dossier",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter Deals Needing Human Review",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate Daily Market Batch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Telegram Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build White-Label HTML Dossier": {
+      "main": [
+        [
+          {
+            "node": "Convert Dossier to HTML File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Dossier to HTML File": {
+      "main": [
+        [
+          {
+            "node": "Email Daily Investment Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Deals Needing Human Review": {
+      "main": [
+        [
+          {
+            "node": "Trigger Human Review Subflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Deal Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Deal Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Deal Review Is Requested": {
+      "main": [
+        [
+          {
+            "node": "Request Approval by Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Approval by Email": {
+      "main": [
+        [
+          {
+            "node": "Investor Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Investor Approved?": {
+      "main": [
+        [
+          {
+            "node": "Create Broker Inquiry Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Investor Decision to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Broker Inquiry Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Save Investor Decision to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Email Pipeline Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
