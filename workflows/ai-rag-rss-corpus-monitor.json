@@ -1,0 +1,732 @@
+{
+  "name": "Daily AI Research, News & RAG Corpus Monitor (5 Apify Actors)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily AI research, news, and RAG corpus monitor\n\n### How it works\n1. **Configure and validate**: Loads your Apify token, target AI keywords, RSS feeds, and Slack/Telegram targets, stopping early if placeholders remain.\n2. **Collect multi-source signals**: Runs ForgeCrawl `universal-feed-reader`, `news-keyword-monitor`, `huggingface-hub-scraper`, and `reddit-ai-research-scraper` in parallel.\n3. **Convert top links to Markdown**: Passes high-signal article URLs through `fast-markdown-extractor` (`<500ms` Standby-ready) for clean RAG text.\n4. **Deduplicate and deliver**: Merges items, removes duplicates via 30-day TTL static data, and sends a formatted digest to Telegram and Slack with an Error Trigger fallback.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_TELEGRAM_CHAT_ID`, and `YOUR_SLACK_CHANNEL_ID` in **Pipeline Config**.\n- [ ] Connect your **Telegram** and **Slack** credentials in n8n.\n- [ ] Run **Manual Trigger** once to verify all five Apify Actors and digest delivery.\n\n### Customization\nAdjust `keywords`, `feedUrls`, and `subreddits` in **Pipeline Config** to match your research domain.",
+        "height": 624,
+        "width": 464
+      },
+      "id": "sticky-note---overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Triggers and config validation\n\nStarts daily or manually and stops early if APIFY_TOKEN is still a placeholder.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---triggers-and-config",
+      "name": "Sticky Note - Triggers and config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. RSS feeds and news\n\nFetches RSS/Atom feeds and Google/Bing News mentions in parallel.",
+        "height": 368,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---feeds-and-news",
+      "name": "Sticky Note - Feeds and news",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Hugging Face and Reddit\n\nPulls trending AI models, datasets, and Reddit discussions.",
+        "height": 368,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---huggingface-and-reddit",
+      "name": "Sticky Note - HuggingFace and Reddit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Merge and deduplicate\n\nMerges all four sources and filters out URLs seen in the last 30 days.",
+        "height": 592,
+        "width": 720,
+        "color": 7
+      },
+      "id": "sticky-note---merge-and-deduplicate",
+      "name": "Sticky Note - Merge and deduplicate",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Clean Markdown extraction\n\nConverts top new article URLs into clean RAG-ready Markdown.",
+        "height": 592,
+        "width": 368,
+        "color": 7
+      },
+      "id": "sticky-note---clean-markdown-extraction",
+      "name": "Sticky Note - Clean Markdown extraction",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Digest delivery & Error Trigger\n\nSends formatted digest to Telegram and Slack, with Error Trigger alerts on failure.",
+        "height": 592,
+        "width": 624,
+        "color": 7
+      },
+      "id": "sticky-note---delivery-and-error-alerts",
+      "name": "Sticky Note - Delivery and error alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "daily-09:00-trigger",
+      "name": "Daily 09:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "slackChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "keyword",
+              "value": "LLM agents",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "pipeline-config",
+      "name": "Pipeline Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "chk",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "config-valid?",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Replace YOUR_APIFY_API_TOKEN in Pipeline Config before running."
+      },
+      "id": "stop:-missing-token",
+      "name": "Stop: Missing Token",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~universal-feed-reader/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ feedUrls: [\"https://simonwillison.net/atom/everything/\", \"https://huggingface.co/blog/feed.xml\"], maxItemsPerFeed: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-rss-&-atom-feeds",
+      "name": "Fetch RSS & Atom Feeds",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~news-keyword-monitor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ keywords: [$json.keyword], maxItems: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-news-mentions",
+      "name": "Fetch News Mentions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~huggingface-hub-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.keyword, type: \"models\", limit: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-huggingface-trending",
+      "name": "Fetch HuggingFace Trending",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        464
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~reddit-ai-research-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subreddits: [\"LocalLLaMA\", \"n8n\"], maxPosts: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-reddit-ai-threads",
+      "name": "Fetch Reddit AI Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        576
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "merge-all-sources",
+      "name": "Merge All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1232,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const store = $getWorkflowStaticData('global');\nif (!store.seen || typeof store.seen !== 'object') store.seen = {};\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.seen)) {\n  if (now - Number(ts) > 30 * 86400000) delete store.seen[k];\n}\nconst out = [];\nfor (const item of $input.all().map(i => i.json)) {\n  const url = item.url || item.link || '';\n  if (!url || store.seen[url]) continue;\n  store.seen[url] = now;\n  out.push({ json: { title: item.title || item.id || url, url } });\n}\nreturn out.slice(0, 10);"
+      },
+      "id": "deduplicate-&-pick-top-urls",
+      "name": "Deduplicate & Pick Top URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-u",
+              "leftValue": "={{ Boolean($json.url) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "any-new-items?",
+      "name": "Any New Items?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~fast-markdown-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Pipeline Config').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $input.all().map(i => i.json.url).slice(0, 5) }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "extract-clean-markdown",
+      "name": "Extract Clean Markdown",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "noop:-nothing-new",
+      "name": "NoOp: Nothing New",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nif (!items.length) return [];\nconst lines = items.slice(0, 8).map(x => `• ${x.title || x.url}\\n  ${x.url}`);\nreturn [{ json: { digest: `Daily AI & RAG Digest (${items.length} items):\\n\\n` + lines.join('\\n') } }];"
+      },
+      "id": "format-digest-message",
+      "name": "Format Digest Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Pipeline Config').first().json.telegramChatId }}",
+        "text": "={{ $json.digest }}",
+        "additionalFields": {}
+      },
+      "id": "send-telegram-digest",
+      "name": "Send Telegram Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2624,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Pipeline Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.digest }}",
+        "otherOptions": {}
+      },
+      "id": "send-slack-digest",
+      "name": "Send Slack Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2832,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "when-workflow-fails",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        2416,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=Workflow failed: {{ $json.execution?.error?.message || 'Unknown error' }}",
+        "additionalFields": {}
+      },
+      "id": "send-error-alert",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2656,
+        352
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Daily 09:00 Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Fetch RSS & Atom Feeds",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch News Mentions",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch HuggingFace Trending",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Reddit AI Threads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch RSS & Atom Feeds": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch News Mentions": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch HuggingFace Trending": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch Reddit AI Threads": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All Sources": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Pick Top URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Pick Top URLs": {
+      "main": [
+        [
+          {
+            "node": "Any New Items?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Items?": {
+      "main": [
+        [
+          {
+            "node": "Extract Clean Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp: Nothing New",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Clean Markdown": {
+      "main": [
+        [
+          {
+            "node": "Format Digest Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Digest Message": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
