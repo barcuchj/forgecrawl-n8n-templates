@@ -1,0 +1,1824 @@
+{
+  "name": "Spot Central European classifieds arbitrage and scam risks with Apify, AI Agent, Sheets and Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Spot cross-border classifieds arbitrage and scam risks with AI\n\n### How it works\n1. **Dual intake and config check**: Runs every 4 hours or on demand via an n8n Form (`Product Keyword`, `Target Resale EUR`, `Min Discount %`, `Buyer Email`), halting early via `Stop and Error` if placeholders remain.\n2. **Read history and scrape four markets**: Loads prior listing prices from Google Sheets, then scrapes `bazos.cz`, `bazos.sk`, `bazos.at`, and `olx.pl` in parallel via Apify HTTP-first Actors.\n3. **Compute cross-border medians and arbitrage**: Normalizes CZK, PLN, and EUR asking prices, computes the live market median, flags `>= 20%` below-median flips or `>= 10%` price drops, and loops promising listings through an AI Valuation & Scam-Risk Agent.\n4. **Deliver CSV/HTML reports and HITL buyer drafts**: Saves price history to Google Sheets, exports both a CSV shortlist and HTML deal report, posts Telegram alerts, and waits for your Gmail approval before drafting any buyer message.\n\n### Setup steps\n- [ ] Create a Google Sheet with tabs `ListingsHistory`, `MarketMedians`, and `BuyerDecisions`, then select it in the Google Sheets nodes.\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_BUYER_EMAIL`, and `YOUR_TELEGRAM_CHAT_ID` in **Set Arbitrage Rules**.\n- [ ] Connect your **OpenAI**, **Google Sheets**, **Gmail**, and **Telegram** credentials in n8n.\n- [ ] Select this workflow as its own **Error workflow** in workflow settings, publish it, and submit **On-Demand Product Hunt Form** once to test.\n\n### Customization\nChange `searchQuery`, `minArbitragePct`, `maxBudgetEur`, and `scamRiskThreshold` in **Set Arbitrage Rules** or refine the condition/scam rubric in **Evaluate Deal & Scam Risk (AI Agent)**.",
+        "height": 688,
+        "width": 480
+      },
+      "id": "sticky-note---overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Dual intake & config guard\n\nRuns every 4 hours or via an interactive Form and stops if placeholders remain.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---1-intake-and-validation",
+      "name": "Sticky Note - 1 Intake and validation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Read listing price history\n\nLoads prior asking prices from Google Sheets to detect >=10% drops.",
+        "height": 592,
+        "width": 448,
+        "color": 7
+      },
+      "id": "sticky-note---2-read-sheets-history",
+      "name": "Sticky Note - 2 Read Sheets history",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3a. Scrape Bazos.cz & Bazos.sk\n\nFetches Czech and Slovak classifieds in parallel using HTTP-first Apify Actors.",
+        "height": 336,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---3a-scrape-bazos-cz-and-sk",
+      "name": "Sticky Note - 3a Scrape Bazos CZ and SK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3b. Scrape Bazos.at, OLX.pl & Merge\n\nFetches Austrian and Polish listings and merges all four markets into one stream.",
+        "height": 368,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---3b-scrape-bazos-at-and-olx-pl",
+      "name": "Sticky Note - 3b Scrape Bazos AT and OLX PL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Cross-border median & spread engine\n\nNormalizes CZK/PLN/EUR prices, computes market medians, and flags arbitrage flips.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---4-median-and-arbitrage-math",
+      "name": "Sticky Note - 4 Median and arbitrage math",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Route flip, drop & baseline tiers\n\nSends high-spread deals to AI valuation and logs baseline listings cleanly.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---5-route-deal-category",
+      "name": "Sticky Note - 5 Route deal category",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6a. AI Valuation & Scam-Risk Agent\n\nScores scam likelihood, condition, resale margin, and drafts a localized buyer message.",
+        "height": 320,
+        "width": 848,
+        "color": 7
+      },
+      "id": "sticky-note---6a-ai-valuation-agent",
+      "name": "Sticky Note - 6a AI Valuation Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6b. Live FX, Spec Lookup & Think tools\n\nEquips the agent with ECB rates and Wikipedia product specs to verify value.",
+        "height": 304,
+        "width": 848,
+        "color": 7
+      },
+      "id": "sticky-note---6b-fx-and-spec-lookup-tools",
+      "name": "Sticky Note - 6b FX and spec lookup tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Merge & save to Google Sheets\n\nCombines AI and baseline items and appends history and market medians.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---7-merge-and-save-sheets",
+      "name": "Sticky Note - 7 Merge and save Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4368,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Export CSV & HTML deal reports\n\nBuilds both a downloadable CSV shortlist and a styled HTML comparison report.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "sticky-note---8-export-csv-and-html",
+      "name": "Sticky Note - 8 Export CSV and HTML",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5104,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Email brief & trigger buyer review\n\nSends the HTML report email and starts HITL approval for low-risk flips.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "sticky-note---9-brief-and-hitl-trigger",
+      "name": "Sticky Note - 9 Brief and HITL trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5840,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 10. Instant Telegram flip alerts\n\nPushes verified high-spread arbitrage opportunities straight to Telegram.",
+        "height": 592,
+        "width": 544,
+        "color": 7
+      },
+      "id": "sticky-note---10-instant-telegram-alerts",
+      "name": "Sticky Note - 10 Instant Telegram alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6592,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11a. HITL buyer approval request\n\nAsks for approval via Gmail buttons before drafting any seller inquiry.",
+        "height": 384,
+        "width": 720,
+        "color": 7
+      },
+      "id": "sticky-note---11a-hitl-buyer-approval",
+      "name": "Sticky Note - 11a HITL buyer approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11b. Buyer Gmail draft, decision log & Error Trigger\n\nCreates a safe Gmail draft on approval, logs decisions, and alerts on failures.",
+        "height": 384,
+        "width": 1424,
+        "color": 7
+      },
+      "id": "sticky-note---11b-draft,-log-and-errors",
+      "name": "Sticky Note - 11b Draft, log and errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "id": "every-4-hours",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "CE Classifieds Arbitrage Scan",
+        "formDescription": "Search Bazos.cz, Bazos.sk, Bazos.at, and OLX.pl to spot below-median flips and price drops.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product Keyword",
+              "placeholder": "e.g. MacBook Pro M3, Sony A7 IV, RTX 4080",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Max Budget (EUR)",
+              "fieldType": "number",
+              "placeholder": "1500"
+            },
+            {
+              "fieldLabel": "Min Discount vs Median (%)",
+              "fieldType": "number",
+              "placeholder": "20"
+            },
+            {
+              "fieldLabel": "Buyer Email",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Scan started. Your CSV/HTML arbitrage shortlist and approval emails will arrive shortly."
+            }
+          }
+        }
+      },
+      "id": "on-demand-product-hunt-form",
+      "name": "On-Demand Product Hunt Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "buyerEmail",
+              "value": "={{ $json['Buyer Email'] || 'YOUR_BUYER_EMAIL' }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "c5",
+              "name": "searchQuery",
+              "value": "={{ $json['Product Keyword'] || 'MacBook Pro M3' }}",
+              "type": "string"
+            },
+            {
+              "id": "c6",
+              "name": "maxBudgetEur",
+              "value": "={{ Number($json['Max Budget (EUR)'] || 1500) }}",
+              "type": "number"
+            },
+            {
+              "id": "c7",
+              "name": "minArbitragePct",
+              "value": "={{ Number($json['Min Discount vs Median (%)'] || 20) }}",
+              "type": "number"
+            },
+            {
+              "id": "c8",
+              "name": "scamRiskThreshold",
+              "value": 55,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-arbitrage-rules",
+      "name": "Set Arbitrage Rules",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "chk-a",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "chk-s",
+              "leftValue": "={{ $json.googleSheetId }}",
+              "rightValue": "YOUR_GOOGLE_SHEET_ID",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "config-valid?",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Replace YOUR_APIFY_API_TOKEN and YOUR_GOOGLE_SHEET_ID in Set Arbitrage Rules before running."
+      },
+      "id": "stop-missing-config",
+      "name": "Stop: Missing Config",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Arbitrage Rules').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ListingsHistory",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "read-listing-price-history",
+      "name": "Read Listing Price History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~bazos-classifieds-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Arbitrage Rules').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ country: \"cz\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-bazoscz-cz",
+      "name": "Scrape Bazos.cz (CZ)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~bazos-classifieds-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Arbitrage Rules').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ country: \"sk\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-bazossk-sk",
+      "name": "Scrape Bazos.sk (SK)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1584,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~bazos-classifieds-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Arbitrage Rules').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ country: \"at\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-bazosat-at",
+      "name": "Scrape Bazos.at (AT)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~olx-pl-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $('Set Arbitrage Rules').first().json.apifyToken }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ keyword: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "scrape-olxpl-pl",
+      "name": "Scrape OLX.pl (PL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1536,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "merge-all-4-markets",
+      "name": "Merge All 4 Markets",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Set Arbitrage Rules').first().json;\nconst minDiscount = Number(cfg.minArbitragePct || 20);\nconst maxBudget = Number(cfg.maxBudgetEur || 1500);\nconst FX = { EUR: 1, CZK: 25.2, PLN: 4.28 };\n\nconst histMap = new Map();\ntry {\n  for (const row of $('Read Listing Price History').all()) {\n    const u = String(row.json?.url || '').trim();\n    const p = Number(row.json?.priceEur || 0);\n    if (u && p > 0) histMap.set(u, p);\n  }\n} catch (_) {}\n\nconst normalized = [];\nfor (const raw of $input.all().map(i => i.json)) {\n  const url = String(raw.url || raw.detailUrl || '').trim();\n  if (!url) continue;\n  const market = url.includes('bazos.cz') ? 'bazos.cz' : (url.includes('bazos.sk') ? 'bazos.sk' : (url.includes('bazos.at') ? 'bazos.at' : 'olx.pl'));\n  const cur = String(raw.currency || (market === 'bazos.cz' ? 'CZK' : (market === 'olx.pl' ? 'PLN' : 'EUR'))).toUpperCase();\n  const rawPrice = Number(raw.priceEur ?? raw.price ?? 0);\n  const priceEur = raw.priceEur ? Number(raw.priceEur) : (FX[cur] ? Math.round(rawPrice / FX[cur]) : rawPrice);\n  if (priceEur < 20 || priceEur > maxBudget * 2) continue;\n  normalized.push({\n    url,\n    market,\n    title: String(raw.title || 'Classified Listing').trim(),\n    description: String(raw.description || raw.snippet || '').slice(0, 400),\n    location: String(raw.location || raw.city || ''),\n    priceEur,\n    scrapedAt: new Date().toISOString(),\n  });\n}\n\nif (!normalized.length) return [];\nconst sortedPrices = normalized.map(x => x.priceEur).sort((a, b) => a - b);\nconst mid = Math.floor(sortedPrices.length / 2);\nconst medianEur = sortedPrices.length % 2 ? sortedPrices[mid] : Math.round((sortedPrices[mid - 1] + sortedPrices[mid]) / 2);\n\nconst store = $getWorkflowStaticData('global');\nif (!store.seen || typeof store.seen !== 'object') store.seen = {};\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.seen)) {\n  if (now - Number(ts) > 30 * 86400000) delete store.seen[k];\n}\n\nconst out = [];\nfor (const item of normalized) {\n  const prevPrice = histMap.get(item.url) || null;\n  const isPriceDrop = Boolean(prevPrice && item.priceEur <= prevPrice * 0.90);\n  const dropPct = isPriceDrop ? Math.round(((prevPrice - item.priceEur) / prevPrice) * 1000) / 10 : 0;\n  const isNew = !prevPrice && !store.seen[item.url];\n  if (!isNew && !isPriceDrop) continue;\n  store.seen[item.url] = now;\n\n  const discountVsMedianPct = medianEur > 0 ? Math.round(((medianEur - item.priceEur) / medianEur) * 1000) / 10 : 0;\n  const estGrossProfitEur = Math.max(0, medianEur - item.priceEur);\n  let dealCategory = 'baseline';\n  if (discountVsMedianPct >= minDiscount && item.priceEur <= maxBudget) dealCategory = 'arbitrage_flip';\n  else if (isPriceDrop) dealCategory = 'price_drop';\n\n  out.push({\n    json: {\n      ...item,\n      marketMedianEur: medianEur,\n      discountVsMedianPct,\n      estGrossProfitEur,\n      previousPriceEur: prevPrice,\n      isPriceDrop,\n      dropPct,\n      dealCategory,\n      buyerEmail: cfg.buyerEmail,\n      googleSheetId: cfg.googleSheetId,\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "compute-medians-and-arbitrage-spread",
+      "name": "Compute Medians & Arbitrage Spread",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-u",
+              "leftValue": "={{ Boolean($json.url) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "any-new-or-dropped-listings?",
+      "name": "Any New or Dropped Listings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2320,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Arbitrage Rules').first().json.buyerEmail }}",
+        "subject": "CE Classifieds Scan: No new deals found",
+        "message": "Bazos.cz, Bazos.sk, Bazos.at, and OLX.pl were scanned with zero new or price-dropped listings for your keyword.",
+        "options": {}
+      },
+      "id": "email-no-arbitrage-deals",
+      "name": "Email: No Arbitrage Deals",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2496,
+        336
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-flip",
+                    "leftValue": "={{ $json.dealCategory }}",
+                    "rightValue": "arbitrage_flip",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "arbitrage_flip"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-drop",
+                    "leftValue": "={{ $json.dealCategory }}",
+                    "rightValue": "price_drop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "price_drop"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "sw-base",
+                    "leftValue": "={{ $json.dealCategory }}",
+                    "rightValue": "baseline",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "baseline"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route-deal-category",
+      "name": "Route Deal Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2784,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "loop-over-candidate-flips",
+      "name": "Loop Over Candidate Flips",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3040,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "scamRiskScore",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "b2",
+              "name": "aiVerdict",
+              "value": "Baseline market listing",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "needsBuyerReview",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "build-baseline-record",
+      "name": "Build Baseline Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3040,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Evaluate this secondhand listing for cross-border resale arbitrage and scam risk:\\nMarket: ' + $json.market + '\\nTitle: ' + $json.title + '\\nDescription: ' + $json.description + '\\nLocation: ' + $json.location + '\\nAsking Price: €' + $json.priceEur + ' (Cross-border median: €' + $json.marketMedianEur + ', spread: ' + $json.discountVsMedianPct + '%, est gross profit: €' + $json.estGrossProfitEur + ')\\nPrice Drop: ' + ($json.isPriceDrop ? '-' + $json.dropPct + '%' : 'None') + '\\nURL: ' + $json.url + '\\n\\nUse your tools to verify live EUR FX rates and typical retail specs/model variants, score scam risk (0-100 where >60 means likely scam/damaged/accessories-only), give a verdict, and draft a concise polite buyer inquiry in the local market language.' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an experienced European secondhand electronics and collectibles appraiser. Detect common classifieds traps (box-only listings, broken screens, iCloud locks, suspiciously low 70%-off scams) and produce realistic resale profit estimates."
+        }
+      },
+      "id": "evaluate-deal-and-scam-risk-ai-agent",
+      "name": "Evaluate Deal & Scam Risk (AI Agent)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3520,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "openai-chat-model-gpt-4o-mini",
+      "name": "OpenAI Chat Model (gpt-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3840,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"scamRiskScore\": 25,\n  \"conditionGrade\": \"Good - verify battery cycle count\",\n  \"aiVerdict\": \"Strong \\u20ac260 flip spread with low scam indicators.\",\n  \"buyerMessageSubject\": \"Dotaz k inzeratu / Inquiry\",\n  \"buyerMessageBody\": \"Dobry den, je inzerat jeste aktualni? Bylo by mozne zaslat seriove cislo a domluvit osobni predani?\",\n  \"needsBuyerReview\": true\n}"
+      },
+      "id": "structured-valuation-parser",
+      "name": "Structured Valuation Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        4128,
+        96
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "think-tool",
+      "name": "Think Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        3536,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.app/latest",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "descriptionType": "manual",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "EUR"
+            },
+            {
+              "name": "to",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('currency', 'Currency code such as CZK or PLN', 'string') }}"
+            }
+          ]
+        },
+        "toolDescription": "Fetch live European Central Bank EUR exchange rates for CZK and PLN.",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "live-ecb-fx-tool",
+      "name": "Live ECB FX Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3824,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/{{ /*n8n-auto-generated-fromAI-override*/ $fromAI('product_topic', 'URL-encoded product model name such as MacBook_Pro', 'string') }}",
+        "descriptionType": "manual",
+        "toolDescription": "Look up product specifications and release generation from Wikipedia REST API to catch older-model mispricing.",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "product-spec-reference-tool",
+      "name": "Product Spec Reference Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        4112,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge-ai-and-baseline-listings",
+      "name": "Merge AI & Baseline Listings",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4416,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "scamRiskScore",
+              "value": "={{ $json.output?.scamRiskScore ?? $json.scamRiskScore ?? 50 }}",
+              "type": "number"
+            },
+            {
+              "id": "a2",
+              "name": "conditionGrade",
+              "value": "={{ $json.output?.conditionGrade ?? 'Unverified' }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "aiVerdict",
+              "value": "={{ $json.output?.aiVerdict ?? $json.aiVerdict ?? $json.dealCategory }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "buyerMessageSubject",
+              "value": "={{ $json.output?.buyerMessageSubject ?? ('Inquiry: ' + $json.title) }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "buyerMessageBody",
+              "value": "={{ $json.output?.buyerMessageBody ?? ('Hello, is this item still available? ' + $json.url) }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "needsBuyerReview",
+              "value": "={{ Boolean($json.output?.needsBuyerReview && Number($json.output?.scamRiskScore ?? 100) <= Number($('Set Arbitrage Rules').first().json.scamRiskThreshold || 55)) }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "assemble-final-deal-record",
+      "name": "Assemble Final Deal Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4640,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Arbitrage Rules').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ListingsHistory",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "append-listings-to-google-sheets",
+      "name": "Append Listings to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4864,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst dateStr = new Date().toISOString().slice(0, 10);\nconst esc = v => '\"' + String(v ?? '').replace(/\"/g, '\"\"') + '\"';\nconst csvLines = ['market,title,location,priceEur,marketMedianEur,discountVsMedianPct,estGrossProfitEur,dealCategory,scamRiskScore,verdict,url'];\nfor (const r of rows) {\n  csvLines.push([r.market, r.title, r.location, r.priceEur, r.marketMedianEur, r.discountVsMedianPct, r.estGrossProfitEur, r.dealCategory, r.scamRiskScore ?? '', r.aiVerdict ?? '', r.url].map(esc).join(','));\n}\nconst trs = rows.map(r => `<tr>\n  <td>${r.market || ''}</td>\n  <td><a href=\"${r.url || '#'}\">${String(r.title || '').slice(0, 55)}</a></td>\n  <td>€${r.priceEur || 0}</td>\n  <td>€${r.marketMedianEur || 0}</td>\n  <td><strong>${r.discountVsMedianPct || 0}%</strong> (€${r.estGrossProfitEur || 0})</td>\n  <td>${r.scamRiskScore ?? 'n/a'}/100</td>\n  <td>${r.aiVerdict || r.dealCategory || ''}</td>\n</tr>`).join('\\n');\n\nconst html = `<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>CE Classifieds Arbitrage Report ${dateStr}</title>\n<style>body{font-family:system-ui,sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;color:#111}\ntable{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px;text-align:left}\nth{background:#f5f7fa}</style></head>\n<body><h1>Central European Classifieds Arbitrage Shortlist (${dateStr})</h1>\n<p>Markets: Bazos.cz, Bazos.sk, Bazos.at, OLX.pl | Listings analyzed: ${rows.length}</p>\n<table><thead><tr><th>Market</th><th>Listing</th><th>Ask</th><th>Median</th><th>Spread</th><th>Scam Risk</th><th>Verdict</th></tr></thead>\n<tbody>${trs}</tbody></table></body></html>`;\n\nreturn [{ json: {\n  report_filename: `ce-arbitrage-report-${dateStr}.html`,\n  report_html: html,\n  csv_filename: `ce-arbitrage-shortlist-${dateStr}.csv`,\n  csv_content: csvLines.join('\\n'),\n  totalDeals: rows.length\n} }];"
+      },
+      "id": "build-html-and-csv-arbitrage-reports",
+      "name": "Build HTML & CSV Arbitrage Reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5152,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "report_html",
+        "binaryPropertyName": "data",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "={{ $json.report_filename }}"
+        }
+      },
+      "id": "convert-report-to-html-file",
+      "name": "Convert Report to HTML File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5472,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "csv_content",
+        "binaryPropertyName": "csvData",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "={{ $json.csv_filename }}"
+        }
+      },
+      "id": "convert-shortlist-to-csv-file",
+      "name": "Convert Shortlist to CSV File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5472,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "br",
+              "leftValue": "={{ Boolean($json.needsBuyerReview) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-verified-low-risk-flips",
+      "name": "Filter Verified Low-Risk Flips",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        5904,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "each",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "schema": [],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "trigger-buyer-review-subflow",
+      "name": "Trigger Buyer Review Subflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "listings",
+        "options": {}
+      },
+      "id": "aggregate-market-batch",
+      "name": "Aggregate Market Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        5904,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Arbitrage Rules').first().json.buyerEmail }}",
+        "subject": "=CE Classifieds Arbitrage Brief ({{ $json.totalDeals || ($json.listings || []).length }} listings)",
+        "message": "Your latest cross-border classifieds scan across Bazos.cz, Bazos.sk, Bazos.at, and OLX.pl is complete. See the attached HTML arbitrage report and check your inbox for any low-risk flip approval requests.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "id": "email-arbitrage-html-brief",
+      "name": "Email Arbitrage HTML Brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        6224,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const deals = $input.all().map(i => i.json).filter(d => d.dealCategory !== 'baseline' && Number(d.scamRiskScore ?? 50) <= 55);\nif (!deals.length) return [];\nconst lines = deals.slice(0, 8).map(d => `• *${d.market}*: ${String(d.title).slice(0, 50)} — €${d.priceEur} vs €${d.marketMedianEur} median (*+${d.estGrossProfitEur} EUR spread*, scam risk ${d.scamRiskScore ?? '?'}/100)\\n  ${d.url}`);\nreturn [{ json: { telegramText: `CE Classifieds Arbitrage Alerts (${deals.length}):\\n\\n` + lines.join('\\n') } }];"
+      },
+      "id": "format-telegram-flip-alert",
+      "name": "Format Telegram Flip Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6656,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Set Arbitrage Rules').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramText }}",
+        "additionalFields": {}
+      },
+      "id": "send-telegram-flip-alert",
+      "name": "Send Telegram Flip Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6928,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "when-buyer-review-is-requested",
+      "name": "When Buyer Review Is Requested",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.buyerEmail }}",
+        "subject": "={{ 'Flip to review (' + $json.market + '): €' + $json.priceEur + ' vs €' + $json.marketMedianEur + ' median' }}",
+        "message": "={{ 'Market: ' + $json.market + '\\nTitle: ' + $json.title + '\\nPrice: €' + $json.priceEur + ' (Median: €' + $json.marketMedianEur + ', Spread: +' + $json.estGrossProfitEur + ' EUR)\\nScam Risk: ' + $json.scamRiskScore + '/100\\nCondition: ' + $json.conditionGrade + '\\nVerdict: ' + $json.aiVerdict + '\\nURL: ' + $json.url + '\\n\\nProposed Seller Message:\\nSubject: ' + $json.buyerMessageSubject + '\\n' + $json.buyerMessageBody }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Create buyer draft",
+            "disapproveLabel": "Skip / scam risk"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeUnit": "days",
+              "resumeAmount": 2
+            }
+          }
+        }
+      },
+      "id": "request-buyer-approval-in-gmail",
+      "name": "Request Buyer Approval in Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        848
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b-ok",
+              "leftValue": "={{ Boolean($json.data?.approved) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "buyer-approved?",
+      "name": "Buyer Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('When Buyer Review Is Requested').item.json.buyerMessageSubject }}",
+        "message": "={{ $('When Buyer Review Is Requested').item.json.buyerMessageBody }}",
+        "emailType": "text",
+        "options": {}
+      },
+      "id": "create-seller-inquiry-gmail-draft",
+      "name": "Create Seller Inquiry Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('When Buyer Review Is Requested').item.json.googleSheetId || 'YOUR_GOOGLE_SHEET_ID' }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "BuyerDecisions",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "log-buyer-decision-to-sheets",
+      "name": "Log Buyer Decision to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "when-workflow-fails",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "errorSubject",
+              "value": "={{ 'CE Arbitrage Pipeline Failed: ' + ($json.execution?.lastNodeExecuted || 'Unknown node') }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "errorBody",
+              "value": "={{ 'Node: ' + ($json.execution?.lastNodeExecuted || 'Unknown') + '\\nError: ' + ($json.execution?.error?.message || 'Unknown error') + '\\nExecution URL: ' + ($json.execution?.url || '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-error-alert",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_BUYER_EMAIL",
+        "subject": "={{ $json.errorSubject }}",
+        "message": "={{ $json.errorBody }}",
+        "options": {}
+      },
+      "id": "email-pipeline-error-report",
+      "name": "Email Pipeline Error Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": {
+      "main": [
+        [
+          {
+            "node": "Set Arbitrage Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On-Demand Product Hunt Form": {
+      "main": [
+        [
+          {
+            "node": "Set Arbitrage Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Arbitrage Rules": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Read Listing Price History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Listing Price History": {
+      "main": [
+        [
+          {
+            "node": "Scrape Bazos.cz (CZ)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Bazos.sk (SK)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Bazos.at (AT)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape OLX.pl (PL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Bazos.cz (CZ)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Markets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Bazos.sk (SK)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Markets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Scrape Bazos.at (AT)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Markets",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Scrape OLX.pl (PL)": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Markets",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All 4 Markets": {
+      "main": [
+        [
+          {
+            "node": "Compute Medians & Arbitrage Spread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Medians & Arbitrage Spread": {
+      "main": [
+        [
+          {
+            "node": "Any New or Dropped Listings?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New or Dropped Listings?": {
+      "main": [
+        [
+          {
+            "node": "Route Deal Category",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: No Arbitrage Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Deal Category": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Candidate Flips",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Candidate Flips",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Baseline Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Candidate Flips": {
+      "main": [
+        [
+          {
+            "node": "Merge AI & Baseline Listings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate Deal & Scam Risk (AI Agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (gpt-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Evaluate Deal & Scam Risk (AI Agent)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Evaluate Deal & Scam Risk (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live ECB FX Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Evaluate Deal & Scam Risk (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Spec Reference Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Evaluate Deal & Scam Risk (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Valuation Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Evaluate Deal & Scam Risk (AI Agent)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Deal & Scam Risk (AI Agent)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Candidate Flips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Baseline Record": {
+      "main": [
+        [
+          {
+            "node": "Merge AI & Baseline Listings",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge AI & Baseline Listings": {
+      "main": [
+        [
+          {
+            "node": "Assemble Final Deal Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Final Deal Record": {
+      "main": [
+        [
+          {
+            "node": "Append Listings to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Listings to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build HTML & CSV Arbitrage Reports",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter Verified Low-Risk Flips",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate Market Batch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Telegram Flip Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML & CSV Arbitrage Reports": {
+      "main": [
+        [
+          {
+            "node": "Convert Report to HTML File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert Shortlist to CSV File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Report to HTML File": {
+      "main": [
+        [
+          {
+            "node": "Email Arbitrage HTML Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Verified Low-Risk Flips": {
+      "main": [
+        [
+          {
+            "node": "Trigger Buyer Review Subflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Flip Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Flip Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Buyer Review Is Requested": {
+      "main": [
+        [
+          {
+            "node": "Request Buyer Approval in Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Buyer Approval in Gmail": {
+      "main": [
+        [
+          {
+            "node": "Buyer Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buyer Approved?": {
+      "main": [
+        [
+          {
+            "node": "Create Seller Inquiry Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Buyer Decision to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Seller Inquiry Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Log Buyer Decision to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Email Pipeline Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
