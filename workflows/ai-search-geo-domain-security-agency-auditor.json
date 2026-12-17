@@ -1,0 +1,1693 @@
+{
+  "name": "Audit AI search (GEO), GPTBot blocks & domain security with Apify & OpenAI",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Audit AI search (GEO), GPTBot blocks & domain security\n\n### How it works\n1. Triggers weekly on Monday or on-demand via an agency prospect audit form and validates API credentials.\n2. Reads prior scores from Google Sheets, then runs four zero-browser ForgeCrawl Apify Actors in parallel (`ai-readiness-auditor`, `domain-intel-profiler`, `og-metadata-extractor`, `url-redirect-auditor`).\n3. Computes a composite 0-100 GEO & Security score per domain, detects score regressions, and routes critical or opportunity prospects to an AI Remediation Agent equipped with live `robots.txt` and `llms.txt` verification tools.\n4. Logs all audits to Google Sheets, exports white-label HTML and CSV client reports, sends Telegram alerts, and triggers a Gmail Human-in-the-Loop approval subflow before creating client outreach drafts.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_AGENCY_EMAIL`, and `YOUR_TELEGRAM_CHAT_ID` in **Set Audit Rules**.\n- [ ] Connect OpenAI, Google Sheets, Gmail, and Telegram credentials in n8n.\n- [ ] Create a Google Sheet with tabs `Audits` and `Outreach_Decisions`.\n\n### Customization\nAdjust target domains, agency branding, or the `minGapThreshold` score in **Set Audit Rules** or submit ad-hoc prospect lists through the built-in Form Trigger.",
+        "height": 688,
+        "width": 480
+      },
+      "id": "a3f309b5-ea65-403e-b6aa-f52d1e43d173",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Dual intake & config guard\n\nStarts weekly or via agency prospect form and blocks execution if placeholder credentials remain.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "6bac1abb-892a-42ea-9a46-f080a384b04a",
+      "name": "Sticky Note - 1 Intake and validation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Read audit score history\n\nLoads previous domain scores from Google Sheets to detect weekly regressions.",
+        "height": 592,
+        "width": 448,
+        "color": 7
+      },
+      "id": "e330c8da-11f2-4be4-9570-94785f1a8650",
+      "name": "Sticky Note - 2 Read Sheets history",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3a. Audit AI Readiness & Domain Intel\n\nRuns `ai-readiness-auditor` and `domain-intel-profiler` in parallel over HTTP.",
+        "height": 336,
+        "width": 688,
+        "color": 7
+      },
+      "id": "a034b394-5cc9-4681-b425-a46f7750f8ba",
+      "name": "Sticky Note - 3a GEO and Domain Intel",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3b. OpenGraph, Redirects & Merge\n\nChecks social cards and 301/404 redirect chains, then merges all four signals.",
+        "height": 368,
+        "width": 688,
+        "color": 7
+      },
+      "id": "2b41735c-c9f4-493e-a882-70203f90c9ae",
+      "name": "Sticky Note - 3b OG Redirects and Merge",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. GEO & Security scoring engine\n\nComputes 0-100 scores, detects GPTBot blocks and DMARC gaps, and deduplicates findings.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "0645a5ac-c29c-4e58-98e9-c83610a3edd6",
+      "name": "Sticky Note - 4 Composite scoring engine",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Route critical, opportunity & healthy\n\nSends domains with actionable gaps to the AI Agent loop and logs healthy sites directly.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "86ba7f61-936b-423b-a362-7601d24e9513",
+      "name": "Sticky Note - 5 Route severity tier",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6a. AI GEO & Security Remediation Agent\n\nGenerates prioritized technical fixes and a personalized client outreach hook.",
+        "height": 320,
+        "width": 848,
+        "color": 7
+      },
+      "id": "3646cf30-6542-49fa-aae0-6f00b811a3f9",
+      "name": "Sticky Note - 6a AI Remediation Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6b. Live robots.txt, llms.txt & Think tools\n\nVerifies live crawler directives and llms.txt files before drafting recommendations.",
+        "height": 304,
+        "width": 848,
+        "color": 7
+      },
+      "id": "409c710c-cc5a-4742-9f1d-3ae8eb661653",
+      "name": "Sticky Note - 6b Live verification tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3472,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Merge & save to Google Sheets\n\nCombines AI-enriched prospects with healthy baselines and appends the full audit log.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "6beb55e7-37d6-4426-96da-b40b26f48fe0",
+      "name": "Sticky Note - 7 Merge and save Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4368,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Export white-label HTML & CSV\n\nBuilds client-ready HTML audit briefs and structured CSV files for agency delivery.",
+        "height": 592,
+        "width": 688,
+        "color": 7
+      },
+      "id": "cf8213ac-8627-400f-ad06-82d0520167f2",
+      "name": "Sticky Note - 8 Export HTML and CSV",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5104,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Email brief & trigger HITL review\n\nSends the executive summary and queues high-confidence prospects for human approval.",
+        "height": 592,
+        "width": 704,
+        "color": 7
+      },
+      "id": "a72fa34f-1fed-4dd0-8866-b0e3109e6b7a",
+      "name": "Sticky Note - 9 Brief and HITL trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5840,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 10. Instant Telegram audit alerts\n\nDelivers a concise summary of critical AI crawler blocks and TLS/DMARC risks.",
+        "height": 592,
+        "width": 544,
+        "color": 7
+      },
+      "id": "c72ce620-0d74-4b4e-b2cf-bd76cb764682",
+      "name": "Sticky Note - 10 Instant Telegram alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6592,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11a. HITL account-lead approval\n\nPauses outreach in Gmail until an account manager approves the audit email.",
+        "height": 384,
+        "width": 720,
+        "color": 7
+      },
+      "id": "6b1c0b0a-d1f7-4328-986d-f251dc4b3212",
+      "name": "Sticky Note - 11a HITL agency approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11b. Gmail draft, decision log & Error Trigger\n\nCreates approved client drafts, logs decisions, and alerts on pipeline failures.",
+        "height": 384,
+        "width": 1424,
+        "color": 7
+      },
+      "id": "00786aef-536a-401e-b274-0b5039326f86",
+      "name": "Sticky Note - 11b Draft log and errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "2c82ecbe-f072-4760-a9e8-e79b8811614a",
+      "name": "Weekly Monday Audit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "GEO, AI Crawler & Domain Security Audit",
+        "formDescription": "Enter comma-separated prospect domains to audit llms.txt, GPTBot/ClaudeBot rules, DMARC/TLS, OpenGraph, and redirects.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Target Domains (comma-separated)",
+              "placeholder": "example.com, acme.de, shop.cz",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Agency Brand Name",
+              "placeholder": "ForgeCrawl Digital"
+            },
+            {
+              "fieldLabel": "Minimum Score Threshold",
+              "fieldType": "number",
+              "placeholder": "75"
+            }
+          ]
+        }
+      },
+      "id": "79a87a16-98bf-4614-844c-45999b330336",
+      "name": "On-Demand Agency Prospect Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "sheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "agencyEmail",
+              "value": "YOUR_AGENCY_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "agencyName",
+              "value": "={{ $json['Agency Brand Name'] || 'ForgeCrawl GEO & Security Lab' }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "minGapThreshold",
+              "value": "={{ Number($json['Minimum Score Threshold']) || 75 }}",
+              "type": "number"
+            },
+            {
+              "id": "7",
+              "name": "targetDomains",
+              "value": "={{ ($json['Target Domains (comma-separated)'] || 'stripe.com, linear.app, n8n.io, shopify.com, apify.com').split(',').map(s => s.trim().replace(/^https?:\\/\\//, '').replace(/\\/.*$/, '')).filter(Boolean) }}",
+              "type": "array"
+            },
+            {
+              "id": "8",
+              "name": "targetUrls",
+              "value": "={{ ($json['Target Domains (comma-separated)'] || 'stripe.com, linear.app, n8n.io, shopify.com, apify.com').split(',').map(s => s.trim()).filter(Boolean).map(s => s.startsWith('http') ? s : 'https://' + s) }}",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "id": "2a008bfa-6f18-4e5d-87e3-16af08627b07",
+      "name": "Set Audit Rules",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.targetDomains.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "d0deb9e4-9af1-41e7-8915-b2db44ee0e40",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Configure apifyToken and at least one target domain in Set Audit Rules before running."
+      },
+      "id": "5407c7d9-ea62-4bf0-a447-be987a8b995f",
+      "name": "Stop: Missing Config",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Audit Rules').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audits"
+        },
+        "options": {}
+      },
+      "id": "075ceeeb-a66a-4be8-b0c8-e40f6537bfa5",
+      "name": "Read Previous Domain Audits",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~ai-readiness-auditor/run-sync-get-dataset-items?token={{ $('Set Audit Rules').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $('Set Audit Rules').first().json.targetUrls, maxConcurrency: 5, timeoutMs: 8000 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "18ca277d-c179-4a12-8fc3-f70a2218f73e",
+      "name": "Audit AI Readiness & llms.txt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~domain-intel-profiler/run-sync-get-dataset-items?token={{ $('Set Audit Rules').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $('Set Audit Rules').first().json.targetDomains, maxConcurrency: 5, timeoutMs: 8000, includeRecon: true }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "d6ddb901-9dca-4f33-86b1-f83d5d8d30b7",
+      "name": "Profile Domain DNS, DMARC & TLS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1584,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~og-metadata-extractor/run-sync-get-dataset-items?token={{ $('Set Audit Rules').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $('Set Audit Rules').first().json.targetUrls, maxConcurrency: 10, timeoutMs: 8000 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "4776b9cf-63a9-4e95-ae87-91f4f0b37138",
+      "name": "Extract OpenGraph & Social Cards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~url-redirect-auditor/run-sync-get-dataset-items?token={{ $('Set Audit Rules').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: $('Set Audit Rules').first().json.targetUrls, maxConcurrency: 10, timeoutMs: 8000 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "9ac474ac-54d3-4fe8-ab47-364eec8153b8",
+      "name": "Audit Redirect Chains & 404s",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1536,
+        432
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 4
+      },
+      "id": "7d08a608-7b70-4052-b951-7d34e9195b69",
+      "name": "Merge All 4 Audit Signals",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Composite GEO (AI Search), GPTBot/ClaudeBot & Domain Security Scoring Engine\nconst config = $('Set Audit Rules').first().json;\nconst historyItems = $('Read Previous Domain Audits').all();\nconst allSignals = $input.all().map((i) => i.json || {});\n\n// Build historical baseline map from Google Sheets\nconst prevScoreByDomain = {};\nfor (const h of historyItems) {\n  const row = h.json || {};\n  const d = String(row.domain || '').trim().toLowerCase();\n  const s = Number(row.agencyAuditScore);\n  if (d && Number.isFinite(s)) prevScoreByDomain[d] = s;\n}\n\nconst normDomain = (raw) => {\n  if (!raw) return '';\n  try {\n    const s = String(raw).trim().toLowerCase();\n    const u = s.startsWith('http') ? new URL(s) : new URL('https://' + s);\n    return u.hostname.replace(/^www\\./, '');\n  } catch {\n    return String(raw).trim().toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\n  }\n};\n\nconst byDomain = {};\nconst ensure = (d) => {\n  if (!byDomain[d]) {\n    byDomain[d] = {\n      domain: d,\n      url: 'https://' + d,\n      aiReadinessScore: null,\n      llmsTxtFound: false,\n      llmsFullTxtFound: false,\n      robotsTxtFound: false,\n      sitemapFound: false,\n      allowedAiBots: [],\n      blockedAiBots: [],\n      jsonLdCount: 0,\n      emailSecurityScore: 'unknown',\n      tlsDaysRemaining: null,\n      missingRecommendedHeaders: [],\n      securityTxtFound: false,\n      detectedTech: [],\n      hasOpenGraph: false,\n      ogImage: '',\n      twitterCard: '',\n      redirectCount: 0,\n      isBroken: false,\n      hasRedirectLoop: false,\n      finalStatus: 200,\n    };\n  }\n  return byDomain[d];\n};\n\nconst toList = (v) => {\n  if (Array.isArray(v)) return v.filter(Boolean).map(String);\n  if (typeof v === 'string' && v.trim()) return v.split(/[;,]/).map((s) => s.trim()).filter(Boolean);\n  return [];\n};\n\nfor (const item of allSignals) {\n  const d = normDomain(item.domain || item.finalUrl || item.url || item.inputUrl);\n  if (!d) continue;\n  const rec = ensure(d);\n\n  // 1. ai-readiness-auditor fields\n  if (item.aiReadinessScore !== undefined) {\n    rec.aiReadinessScore = Number(item.aiReadinessScore) || 0;\n    rec.llmsTxtFound = Boolean(item.llmsTxtFound);\n    rec.llmsFullTxtFound = Boolean(item.llmsFullTxtFound);\n    rec.robotsTxtFound = Boolean(item.robotsTxtFound);\n    rec.sitemapFound = Boolean(item.sitemapFound);\n    rec.allowedAiBots = toList(item.allowedAiBots);\n    rec.blockedAiBots = toList(item.blockedAiBots);\n    rec.jsonLdCount = Number(item.jsonLdCount) || 0;\n    if (item.hasOpenGraph !== undefined) rec.hasOpenGraph = Boolean(item.hasOpenGraph);\n  }\n\n  // 2. domain-intel-profiler fields\n  if (item.emailSecurityScore !== undefined || item.tlsDaysRemaining !== undefined) {\n    rec.emailSecurityScore = String(item.emailSecurityScore || 'unknown');\n    if (item.tlsDaysRemaining !== undefined && item.tlsDaysRemaining !== null) {\n      rec.tlsDaysRemaining = Number(item.tlsDaysRemaining);\n    }\n    rec.missingRecommendedHeaders = toList(item.missingRecommendedHeaders);\n    rec.securityTxtFound = Boolean(item.securityTxtFound);\n    rec.detectedTech = toList(item.detectedTech || item.tech?.detected);\n  }\n\n  // 3. og-metadata-extractor fields\n  if (item.ogImage !== undefined || item.twitterCard !== undefined || item.ogTitle !== undefined) {\n    rec.ogImage = String(item.ogImage || '');\n    rec.twitterCard = String(item.twitterCard || '');\n    if (rec.ogImage || item.ogTitle) rec.hasOpenGraph = true;\n  }\n\n  // 4. url-redirect-auditor fields\n  if (item.redirectCount !== undefined || item.hasRedirectLoop !== undefined || item.isBroken !== undefined) {\n    rec.redirectCount = Number(item.redirectCount) || 0;\n    rec.isBroken = Boolean(item.isBroken);\n    rec.hasRedirectLoop = Boolean(item.hasRedirectLoop);\n    if (item.finalStatus) rec.finalStatus = Number(item.finalStatus) || 200;\n  }\n}\n\n// Stateful 30-day deduplication with automatic TTL pruning\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenAudits || typeof staticData.seenAudits !== 'object') {\n  staticData.seenAudits = {};\n}\nconst now = Date.now();\nconst ttlMs = 30 * 24 * 60 * 60 * 1000;\nfor (const [k, ts] of Object.entries(staticData.seenAudits)) {\n  if (now - Number(ts) > ttlMs) delete staticData.seenAudits[k];\n}\n\nconst minGapThreshold = Number(config.minGapThreshold) || 75;\nconst results = [];\n\nfor (const rec of Object.values(byDomain)) {\n  const findings = [];\n  let penalty = 0;\n\n  if (!rec.llmsTxtFound) {\n    findings.push('Missing /llms.txt AI discovery manifest');\n    penalty += 18;\n  }\n  if (rec.blockedAiBots.length > 0) {\n    findings.push(`Blocking AI crawlers in robots.txt: ${rec.blockedAiBots.join(', ')}`);\n    penalty += 22;\n  }\n  if (rec.jsonLdCount === 0) {\n    findings.push('No Schema.org JSON-LD structured data detected');\n    penalty += 12;\n  }\n  if (rec.emailSecurityScore === 'weak' || rec.emailSecurityScore === 'none') {\n    findings.push(`Weak SPF/DMARC email security (${rec.emailSecurityScore})`);\n    penalty += 18;\n  }\n  if (rec.tlsDaysRemaining !== null && rec.tlsDaysRemaining < 30) {\n    findings.push(`TLS certificate expires in ${rec.tlsDaysRemaining} days`);\n    penalty += 15;\n  }\n  if (rec.missingRecommendedHeaders.length >= 3) {\n    findings.push(`Missing ${rec.missingRecommendedHeaders.length} HTTP security headers`);\n    penalty += 8;\n  }\n  if (!rec.ogImage || !rec.twitterCard) {\n    findings.push('Incomplete OpenGraph / Twitter social preview cards');\n    penalty += 8;\n  }\n  if (rec.isBroken || rec.hasRedirectLoop || rec.redirectCount >= 3) {\n    findings.push(`Redirect/HTTP issue (status ${rec.finalStatus}, hops=${rec.redirectCount}, loop=${rec.hasRedirectLoop})`);\n    penalty += 15;\n  }\n\n  const baseAi = rec.aiReadinessScore !== null ? rec.aiReadinessScore : 60;\n  const agencyAuditScore = Math.max(0, Math.min(100, Math.round(100 - penalty * 0.75 - (100 - baseAi) * 0.25)));\n  const prevScore = prevScoreByDomain[rec.domain];\n  const scoreDelta = prevScore !== undefined ? agencyAuditScore - prevScore : 0;\n\n  let severityTier = 'healthy';\n  if (agencyAuditScore < 55 || rec.isBroken || rec.blockedAiBots.length > 0 || (rec.tlsDaysRemaining !== null && rec.tlsDaysRemaining < 14)) {\n    severityTier = 'critical';\n  } else if (agencyAuditScore < minGapThreshold || scoreDelta <= -10) {\n    severityTier = 'opportunity';\n  }\n\n  const dedupKey = `${rec.domain}:${severityTier}:${findings.length}`;\n  const isNewFinding = !staticData.seenAudits[dedupKey] || scoreDelta <= -10;\n  staticData.seenAudits[dedupKey] = now;\n\n  results.push({\n    json: {\n      ...rec,\n      agencyAuditScore,\n      previousScore: prevScore ?? null,\n      scoreDelta,\n      severityTier,\n      findingsCount: findings.length,\n      auditFindings: findings.join(' | ') || 'All GEO, AI crawler & security checks passed',\n      isNewFinding,\n      agencyName: config.agencyName,\n      auditedAt: new Date(now).toISOString(),\n    },\n  });\n}\n\n// Enforce hard cap of 5000 keys in staticData\nconst keys = Object.entries(staticData.seenAudits).sort((a, b) => Number(b[1]) - Number(a[1]));\nif (keys.length > 5000) {\n  staticData.seenAudits = Object.fromEntries(keys.slice(0, 5000));\n}\n\nif (results.length === 0) {\n  return [{ json: { severityTier: 'empty', findingsCount: 0, domain: 'none' } }];\n}\nreturn results;\n"
+      },
+      "id": "2b75132f-dbff-46ec-b155-d513f4e8e9e6",
+      "name": "Compute GEO & Security Scores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "g1",
+              "leftValue": "={{ $json.severityTier }}",
+              "rightValue": "empty",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "bff1f999-5256-4357-b62e-4993849b639e",
+      "name": "Any Actionable Gaps Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2320,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Audit Rules').first().json.agencyEmail }}",
+        "subject": "GEO & Domain Security Audit: No new gaps detected",
+        "message": "All scheduled domains returned clean AI Readiness, DMARC/TLS, OpenGraph, and redirect checks."
+      },
+      "id": "bf3d41d5-7594-461e-bc9e-7b87e7fe3e8d",
+      "name": "Email: All Domains Healthy",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2496,
+        336
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Priority Prospects",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "r1",
+                    "leftValue": "={{ $json.severityTier }}",
+                    "rightValue": "critical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "r2",
+                    "leftValue": "={{ $json.severityTier }}",
+                    "rightValue": "opportunity",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              }
+            },
+            {
+              "outputKey": "Healthy Baseline",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "r3",
+                    "leftValue": "={{ $json.severityTier }}",
+                    "rightValue": "healthy",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      },
+      "id": "bb4b36af-2ffb-4b49-b1b5-f703392b052a",
+      "name": "Route Domain Priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2784,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "46aed779-61df-4b53-8e67-27a0bbe92749",
+      "name": "Loop Over Priority Prospects",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3040,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "h1",
+              "name": "top3Fixes",
+              "value": "No urgent fixes required; keep weekly monitoring active.",
+              "type": "string"
+            },
+            {
+              "id": "h2",
+              "name": "personalizedColdEmailSubject",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "h3",
+              "name": "personalizedColdEmailBody",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "h4",
+              "name": "outreachConfidence",
+              "value": 0,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "id": "0c107cf3-f473-4d67-815b-e1ffeee99e08",
+      "name": "Build Healthy Baseline Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3040,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Audit prospect domain: {{ $json.domain }}\nComposite Score: {{ $json.agencyAuditScore }}/100 (Delta: {{ $json.scoreDelta }})\nSeverity: {{ $json.severityTier }}\nllms.txt Found: {{ $json.llmsTxtFound }}\nBlocked AI Bots: {{ ($json.blockedAiBots || []).join(', ') || 'None' }}\nEmail Security (SPF/DMARC): {{ $json.emailSecurityScore }}\nTLS Days Remaining: {{ $json.tlsDaysRemaining }}\nFindings: {{ $json.auditFindings }}\n\nUse the robots.txt and llms.txt verification tools if helpful, then produce 3 concrete technical fixes and a concise, non-spammy B2B agency audit outreach email citing exact verified findings.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a senior Technical SEO, AI Search (GEO), and Domain Security consultant. Never invent findings. Base every recommendation strictly on the verified audit metrics and tool outputs."
+        }
+      },
+      "id": "6a584c63-7143-4a0a-85aa-1d3aa3242edb",
+      "name": "Draft GEO Fixes & Outreach (AI Agent)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3520,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "1df4c37a-c281-4a4f-a012-2e836e103cb5",
+      "name": "OpenAI Chat Model (gpt-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3840,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"top3Fixes\": \"1. Publish /llms.txt; 2. Unblock GPTBot in robots.txt; 3. Enforce DMARC p=quarantine.\",\n  \"estimatedImpact\": \"High AI citation visibility + improved email deliverability\",\n  \"personalizedColdEmailSubject\": \"Quick note on example.com blocking GPTBot & missing llms.txt\",\n  \"personalizedColdEmailBody\": \"Hi team, we noticed example.com currently blocks GPTBot and lacks an llms.txt file...\",\n  \"outreachConfidence\": 88\n}"
+      },
+      "id": "e5e9b1c3-e84b-44df-8c1f-18032e54d642",
+      "name": "Structured Audit Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        4128,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Step-by-step reasoning scratchpad to prioritize GEO, AI crawler, and DMARC/TLS fixes."
+      },
+      "id": "d89d6d97-d4d5-4a15-8b77-6543cdcc9c20",
+      "name": "Think Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        3536,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetches a prospect domain's live /robots.txt to inspect exact GPTBot, ClaudeBot, and PerplexityBot rules.",
+        "url": "=https://{{ $fromAI('domain', 'Bare domain without protocol, e.g. example.com', 'string') }}/robots.txt",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "ebfca5ec-ae89-4fdd-a411-fbc770315b0a",
+      "name": "Live robots.txt Verifier Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3824,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetches a prospect domain's live /llms.txt manifest to verify AI discovery documentation.",
+        "url": "=https://{{ $fromAI('domain', 'Bare domain without protocol, e.g. example.com', 'string') }}/llms.txt",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "8635e158-480c-4355-9f64-af38b7852cb0",
+      "name": "Live llms.txt Verifier Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        4112,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "id": "aa618545-7ffd-4375-a832-b7a0d4686ff5",
+      "name": "Merge AI & Healthy Audits",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4416,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "top3Fixes",
+              "value": "={{ $json.output?.top3Fixes || $json.top3Fixes || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "personalizedColdEmailSubject",
+              "value": "={{ $json.output?.personalizedColdEmailSubject || $json.personalizedColdEmailSubject || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "personalizedColdEmailBody",
+              "value": "={{ $json.output?.personalizedColdEmailBody || $json.personalizedColdEmailBody || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "outreachConfidence",
+              "value": "={{ Number($json.output?.outreachConfidence ?? $json.outreachConfidence ?? 0) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "id": "b14636d4-5027-4204-8adb-f910e3187dee",
+      "name": "Assemble Final Audit Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4640,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Audit Rules').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audits"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "3b9739c1-c8c5-4371-ae17-8158ebf12603",
+      "name": "Append Audits to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4864,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate white-label HTML agency audit report and clean CSV export\nconst rows = $input.all().map((i) => i.json || {});\nconst agencyName = rows[0]?.agencyName || 'ForgeCrawl Agency Audit';\nconst auditedAt = new Date().toISOString().slice(0, 10);\n\nconst esc = (s) =>\n  String(s ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n\nconst criticalCount = rows.filter((r) => r.severityTier === 'critical').length;\nconst oppCount = rows.filter((r) => r.severityTier === 'opportunity').length;\nconst avgScore = rows.length ? Math.round(rows.reduce((a, r) => a + (Number(r.agencyAuditScore) || 0), 0) / rows.length) : 0;\n\nconst trHtml = rows\n  .sort((a, b) => (Number(a.agencyAuditScore) || 0) - (Number(b.agencyAuditScore) || 0))\n  .map(\n    (r) => `<tr>\n      <td><strong>${esc(r.domain)}</strong></td>\n      <td>${esc(r.agencyAuditScore)}/100</td>\n      <td>${esc(r.severityTier)}</td>\n      <td>${r.llmsTxtFound ? 'Yes' : 'Missing'}</td>\n      <td>${esc((r.blockedAiBots || []).join(', ') || 'None')}</td>\n      <td>${esc(r.emailSecurityScore)}</td>\n      <td>${esc(r.auditFindings)}</td>\n      <td>${esc(r.top3Fixes || 'Maintain baseline monitoring')}</td>\n    </tr>`\n  )\n  .join('\\n');\n\nconst htmlReport = `<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>${esc(agencyName)} — GEO &amp; Domain Security Audit (${auditedAt})</title>\n<style>body{font-family:system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#0f172a}\ntable{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}\nth{background:#f1f5f9}.kpi{display:flex;gap:16px;margin:1rem 0}.card{padding:12px 16px;border:1px solid #cbd5e1;border-radius:8px}</style></head>\n<body><h1>${esc(agencyName)} — AI Search (GEO) &amp; Domain Security Audit</h1>\n<p>Date: ${auditedAt} • Domains audited: ${rows.length} • Average Score: ${avgScore}/100</p>\n<div class=\"kpi\"><div class=\"card\"><strong>${criticalCount}</strong> Critical</div><div class=\"card\"><strong>${oppCount}</strong> Opportunities</div><div class=\"card\"><strong>${avgScore}/100</strong> Avg Score</div></div>\n<table><thead><tr><th>Domain</th><th>Score</th><th>Tier</th><th>llms.txt</th><th>Blocked AI Bots</th><th>DMARC/SPF</th><th>Key Findings</th><th>AI Remediation</th></tr></thead>\n<tbody>${trHtml}</tbody></table></body></html>`;\n\nconst csvCols = ['domain', 'agencyAuditScore', 'scoreDelta', 'severityTier', 'llmsTxtFound', 'emailSecurityScore', 'tlsDaysRemaining', 'auditFindings', 'personalizedColdEmailSubject'];\nconst csvLines = [csvCols.join(',')];\nfor (const r of rows) {\n  csvLines.push(csvCols.map((c) => `\"${String(r[c] ?? '').replace(/\"/g, '\"\"')}\"`).join(','));\n}\n\nreturn rows.map((r) => ({\n  json: {\n    ...r,\n    htmlReport,\n    csvReport: csvLines.join('\\n'),\n    reportDate: auditedAt,\n    batchCriticalCount: criticalCount,\n    batchOpportunityCount: oppCount,\n    batchAvgScore: avgScore,\n  },\n}));\n"
+      },
+      "id": "163b99cd-bb57-4ec7-bf80-2725e3c081b8",
+      "name": "Build White-Label HTML & CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5152,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "htmlReport",
+        "binaryPropertyName": "htmlAuditFile",
+        "options": {
+          "fileName": "=geo-security-audit-{{ $json.reportDate }}.html"
+        }
+      },
+      "id": "211f620f-ea09-495c-ab81-ac091209b9a4",
+      "name": "Convert Report to HTML File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5472,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "csvReport",
+        "binaryPropertyName": "csvAuditFile",
+        "options": {
+          "fileName": "=geo-security-audit-{{ $json.reportDate }}.csv"
+        }
+      },
+      "id": "026db566-a3e3-4764-b3f6-d358e985f75a",
+      "name": "Convert Findings to CSV File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5472,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "hc1",
+              "leftValue": "={{ $json.outreachConfidence }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "d92ce89a-e345-4962-9717-ce7067743dd4",
+      "name": "Filter High-Confidence Outreach",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        5904,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "15403387-cf44-4c18-984c-c5c22ee4318b",
+      "name": "Trigger Agency HITL Subflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        6224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "audits",
+        "options": {}
+      },
+      "id": "5eae3591-2323-46f8-8653-8eee33421eed",
+      "name": "Aggregate Audit Batch",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        5904,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Audit Rules').first().json.agencyEmail }}",
+        "subject": "=GEO & Domain Security Audit Ready ({{ $json.audits.length }} domains)",
+        "message": "=Completed AI Search (GEO) & Domain Security audit for {{ $json.audits.length }} domains. Review the attached HTML/CSV deliverables and approve high-confidence prospect outreach in your inbox."
+      },
+      "id": "bc5dba77-4421-4dfc-bea0-4ebf1b85c808",
+      "name": "Email Agency Audit Brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        6224,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format concise Telegram alert for critical GEO & domain security gaps\nconst rows = $input.all().map((i) => i.json || {});\nconst flagged = rows.filter((r) => r.severityTier === 'critical' || r.severityTier === 'opportunity').slice(0, 8);\nconst avg = rows[0]?.batchAvgScore ?? 0;\nconst lines = [\n  `🛡️ *GEO & Domain Security Audit* (${rows.length} domains | avg ${avg}/100)`,\n  '',\n];\nfor (const r of flagged) {\n  const icon = r.severityTier === 'critical' ? '🔴' : '🟡';\n  lines.push(`${icon} *${r.domain}* — ${r.agencyAuditScore}/100 (${r.auditFindings.slice(0, 110)})`);\n}\nif (flagged.length === 0) {\n  lines.push('✅ All monitored domains passed AI crawler, llms.txt & DMARC/TLS checks.');\n}\nreturn [{ json: { telegramText: lines.join('\\n') } }];\n"
+      },
+      "id": "e7860fb9-f728-4772-85f4-e941b5c287f2",
+      "name": "Format Telegram Audit Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6656,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Set Audit Rules').first().json.telegramChatId }}",
+        "text": "={{ $json.telegramText }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "16e5dc6f-99ca-4432-b2c5-19f961e8b6d5",
+      "name": "Send Telegram Audit Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6928,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "0697b093-f1c2-48b6-8c54-82188061a0a3",
+      "name": "When Outreach Review Is Requested",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.agencyEmail || 'YOUR_AGENCY_EMAIL' }}",
+        "subject": "=Approve GEO Audit Outreach: {{ $json.domain }} ({{ $json.agencyAuditScore }}/100)",
+        "message": "=Domain: {{ $json.domain }}\nScore: {{ $json.agencyAuditScore }}/100\nFindings: {{ $json.auditFindings }}\n\nProposed Subject: {{ $json.personalizedColdEmailSubject }}\n\nProposed Body:\n{{ $json.personalizedColdEmailBody }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        }
+      },
+      "id": "1a478b80-1b8f-470f-bbd4-44a6d9254546",
+      "name": "Request Lead Approval in Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        848
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "ap1",
+              "leftValue": "={{ $json.data?.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "ddd8b12c-d630-4ed4-b60b-1e889692dab5",
+      "name": "Lead Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('When Outreach Review Is Requested').first().json.personalizedColdEmailSubject }}",
+        "message": "={{ $('When Outreach Review Is Requested').first().json.personalizedColdEmailBody }}",
+        "options": {}
+      },
+      "id": "56844e57-e5f3-44fe-9f16-ce650177a246",
+      "name": "Create Client Outreach Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('When Outreach Review Is Requested').first().json.sheetId || 'YOUR_GOOGLE_SHEET_ID' }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Outreach_Decisions"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "b52f7ed7-5a4c-49cd-8cd0-44211c4b8791",
+      "name": "Log Approval Decision to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "334b2811-73cb-48a5-90cd-c8b5a8f6a3e6",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "errorSummary",
+              "value": "=Workflow failed at node {{ $json.execution?.lastNodeExecuted }}: {{ $json.execution?.error?.message }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "016c40c2-4830-4024-80e2-9cb34d122128",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_AGENCY_EMAIL",
+        "subject": "Alert: GEO & Domain Security Audit Workflow Failed",
+        "message": "={{ $json.errorSummary }}"
+      },
+      "id": "06baa0f1-18fe-4ad7-900a-c1198ed10ead",
+      "name": "Email Pipeline Error Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Weekly Monday Audit": {
+      "main": [
+        [
+          {
+            "node": "Set Audit Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On-Demand Agency Prospect Form": {
+      "main": [
+        [
+          {
+            "node": "Set Audit Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Audit Rules": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Read Previous Domain Audits",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Previous Domain Audits": {
+      "main": [
+        [
+          {
+            "node": "Audit AI Readiness & llms.txt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Profile Domain DNS, DMARC & TLS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract OpenGraph & Social Cards",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Audit Redirect Chains & 404s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit AI Readiness & llms.txt": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Audit Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Domain DNS, DMARC & TLS": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Audit Signals",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract OpenGraph & Social Cards": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Audit Signals",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Audit Redirect Chains & 404s": {
+      "main": [
+        [
+          {
+            "node": "Merge All 4 Audit Signals",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All 4 Audit Signals": {
+      "main": [
+        [
+          {
+            "node": "Compute GEO & Security Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute GEO & Security Scores": {
+      "main": [
+        [
+          {
+            "node": "Any Actionable Gaps Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Actionable Gaps Found?": {
+      "main": [
+        [
+          {
+            "node": "Route Domain Priority",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: All Domains Healthy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Domain Priority": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Priority Prospects",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Healthy Baseline Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Priority Prospects": {
+      "main": [
+        [
+          {
+            "node": "Merge AI & Healthy Audits",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft GEO Fixes & Outreach (AI Agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft GEO Fixes & Outreach (AI Agent)": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Priority Prospects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (gpt-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft GEO Fixes & Outreach (AI Agent)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Audit Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Draft GEO Fixes & Outreach (AI Agent)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Draft GEO Fixes & Outreach (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live robots.txt Verifier Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Draft GEO Fixes & Outreach (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live llms.txt Verifier Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Draft GEO Fixes & Outreach (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Healthy Baseline Record": {
+      "main": [
+        [
+          {
+            "node": "Merge AI & Healthy Audits",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge AI & Healthy Audits": {
+      "main": [
+        [
+          {
+            "node": "Assemble Final Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Final Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Append Audits to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Audits to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build White-Label HTML & CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build White-Label HTML & CSV": {
+      "main": [
+        [
+          {
+            "node": "Convert Report to HTML File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert Findings to CSV File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter High-Confidence Outreach",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate Audit Batch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Telegram Audit Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Confidence Outreach": {
+      "main": [
+        [
+          {
+            "node": "Trigger Agency HITL Subflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Audit Batch": {
+      "main": [
+        [
+          {
+            "node": "Email Agency Audit Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Audit Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Audit Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Outreach Review Is Requested": {
+      "main": [
+        [
+          {
+            "node": "Request Lead Approval in Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Lead Approval in Gmail": {
+      "main": [
+        [
+          {
+            "node": "Lead Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Approved?": {
+      "main": [
+        [
+          {
+            "node": "Create Client Outreach Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Approval Decision to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Client Outreach Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Log Approval Decision to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Email Pipeline Error Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
