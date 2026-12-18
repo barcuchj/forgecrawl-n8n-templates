@@ -356,6 +356,18 @@
               "name": "scamRiskThreshold",
               "value": 55,
               "type": "number"
+            },
+            {
+              "id": "c9",
+              "name": "bazosCategory",
+              "value": "electronics",
+              "type": "string"
+            },
+            {
+              "id": "c10",
+              "name": "olxSearchUrl",
+              "value": "={{ 'https://www.olx.pl/elektronika/q-' + encodeURIComponent(String($json['Product Keyword'] || 'MacBook Pro M3').trim().toLowerCase()).replace(/%20/g, '-') + '/' }}",
+              "type": "string"
             }
           ]
         },
@@ -465,7 +477,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ country: \"cz\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "jsonBody": "={{ JSON.stringify({ country: \"cz\", category: $('Set Arbitrage Rules').first().json.bazosCategory || \"electronics\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
         "options": {
           "timeout": 120000
         }
@@ -495,7 +507,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ country: \"sk\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "jsonBody": "={{ JSON.stringify({ country: \"sk\", category: $('Set Arbitrage Rules').first().json.bazosCategory || \"electronics\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
         "options": {
           "timeout": 120000
         }
@@ -525,7 +537,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ country: \"at\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "jsonBody": "={{ JSON.stringify({ country: \"at\", category: $('Set Arbitrage Rules').first().json.bazosCategory || \"electronics\", searchQuery: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
         "options": {
           "timeout": 120000
         }
@@ -555,7 +567,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ keyword: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
+        "jsonBody": "={{ JSON.stringify({ searchUrls: [$('Set Arbitrage Rules').first().json.olxSearchUrl], keyword: $('Set Arbitrage Rules').first().json.searchQuery, maxItems: 25 }) }}",
         "options": {
           "timeout": 120000
         }
@@ -585,7 +597,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $('Set Arbitrage Rules').first().json;\nconst minDiscount = Number(cfg.minArbitragePct || 20);\nconst maxBudget = Number(cfg.maxBudgetEur || 1500);\nconst FX = { EUR: 1, CZK: 25.2, PLN: 4.28 };\n\nconst histMap = new Map();\ntry {\n  for (const row of $('Read Listing Price History').all()) {\n    const u = String(row.json?.url || '').trim();\n    const p = Number(row.json?.priceEur || 0);\n    if (u && p > 0) histMap.set(u, p);\n  }\n} catch (_) {}\n\nconst normalized = [];\nfor (const raw of $input.all().map(i => i.json)) {\n  const url = String(raw.url || raw.detailUrl || '').trim();\n  if (!url) continue;\n  const market = url.includes('bazos.cz') ? 'bazos.cz' : (url.includes('bazos.sk') ? 'bazos.sk' : (url.includes('bazos.at') ? 'bazos.at' : 'olx.pl'));\n  const cur = String(raw.currency || (market === 'bazos.cz' ? 'CZK' : (market === 'olx.pl' ? 'PLN' : 'EUR'))).toUpperCase();\n  const rawPrice = Number(raw.priceEur ?? raw.price ?? 0);\n  const priceEur = raw.priceEur ? Number(raw.priceEur) : (FX[cur] ? Math.round(rawPrice / FX[cur]) : rawPrice);\n  if (priceEur < 20 || priceEur > maxBudget * 2) continue;\n  normalized.push({\n    url,\n    market,\n    title: String(raw.title || 'Classified Listing').trim(),\n    description: String(raw.description || raw.snippet || '').slice(0, 400),\n    location: String(raw.location || raw.city || ''),\n    priceEur,\n    scrapedAt: new Date().toISOString(),\n  });\n}\n\nif (!normalized.length) return [];\nconst sortedPrices = normalized.map(x => x.priceEur).sort((a, b) => a - b);\nconst mid = Math.floor(sortedPrices.length / 2);\nconst medianEur = sortedPrices.length % 2 ? sortedPrices[mid] : Math.round((sortedPrices[mid - 1] + sortedPrices[mid]) / 2);\n\nconst store = $getWorkflowStaticData('global');\nif (!store.seen || typeof store.seen !== 'object') store.seen = {};\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.seen)) {\n  if (now - Number(ts) > 30 * 86400000) delete store.seen[k];\n}\n\nconst out = [];\nfor (const item of normalized) {\n  const prevPrice = histMap.get(item.url) || null;\n  const isPriceDrop = Boolean(prevPrice && item.priceEur <= prevPrice * 0.90);\n  const dropPct = isPriceDrop ? Math.round(((prevPrice - item.priceEur) / prevPrice) * 1000) / 10 : 0;\n  const isNew = !prevPrice && !store.seen[item.url];\n  if (!isNew && !isPriceDrop) continue;\n  store.seen[item.url] = now;\n\n  const discountVsMedianPct = medianEur > 0 ? Math.round(((medianEur - item.priceEur) / medianEur) * 1000) / 10 : 0;\n  const estGrossProfitEur = Math.max(0, medianEur - item.priceEur);\n  let dealCategory = 'baseline';\n  if (discountVsMedianPct >= minDiscount && item.priceEur <= maxBudget) dealCategory = 'arbitrage_flip';\n  else if (isPriceDrop) dealCategory = 'price_drop';\n\n  out.push({\n    json: {\n      ...item,\n      marketMedianEur: medianEur,\n      discountVsMedianPct,\n      estGrossProfitEur,\n      previousPriceEur: prevPrice,\n      isPriceDrop,\n      dropPct,\n      dealCategory,\n      buyerEmail: cfg.buyerEmail,\n      googleSheetId: cfg.googleSheetId,\n    }\n  });\n}\nreturn out;"
+        "jsCode": "const cfg = $('Set Arbitrage Rules').first().json;\nconst minDiscount = Number(cfg.minArbitragePct || 20);\nconst maxBudget = Number(cfg.maxBudgetEur || 1500);\nconst MIN_COHORT_SAMPLES = 3;\nconst FX = { EUR: 1, CZK: 25.2, PLN: 4.28 };\n\nconst DAMAGED_RE = /\\b(uszkodzon\\w*|na\\s*d[ií]ly|na\\s*diely|defekt\\w*|broken|for\\s*parts|praskl\\w*|nefunk[čc]n\\w*|pouze\\s*krabice|box\\s*only|tylko\\s*pude[łl]ko|icloud\\s*lock\\w*|zablokovan\\w*)\\b/i;\nconst BODY_ONLY_RE = /\\b(body\\s*only|nur\\s*geh[äa]use|geh[äa]use\\s*ohne|pouze\\s*t[ěe]lo|jen\\s*t[ěe]lo|iba\\s*telo|samotn[ée]\\s*t[ěe]lo|bez\\s*objektivu|bez\\s*obiektywu|tylko\\s*body|same\\s*body)\\b/i;\nconst KIT_BUNDLE_RE = /\\b(kit|set|bundle|sada|zestaw|objektiv\\w*|obiektyw\\w*|lens|mit\\s*objektiv|s\\s*objektivem|so\\s*sklom|dock|keyboard|kl[áa]vesnic\\w*)\\b/i;\n\nconst detectCohort = (title, description) => {\n  const txt = `${title} ${description}`;\n  if (BODY_ONLY_RE.test(txt)) return 'body_only';\n  if (KIT_BUNDLE_RE.test(txt)) return 'kit_bundle';\n  return 'standard';\n};\n\nconst histMap = new Map();\ntry {\n  for (const row of $('Read Listing Price History').all()) {\n    const u = String(row.json?.url || '').trim();\n    const p = Number(row.json?.priceEur || 0);\n    if (u && p > 0) histMap.set(u, p);\n  }\n} catch (_) {}\n\nconst normalized = [];\nfor (const raw of $input.all().map(i => i.json)) {\n  const url = String(raw.url || raw.detailUrl || '').trim();\n  if (!url) continue;\n  const market = url.includes('bazos.cz') ? 'bazos.cz' : (url.includes('bazos.sk') ? 'bazos.sk' : (url.includes('bazos.at') ? 'bazos.at' : 'olx.pl'));\n  const cur = String(raw.currency || (market === 'bazos.cz' ? 'CZK' : (market === 'olx.pl' ? 'PLN' : 'EUR'))).toUpperCase();\n  const rawPrice = Number(raw.priceEur ?? raw.price ?? 0);\n  const priceEur = raw.priceEur ? Number(raw.priceEur) : (FX[cur] ? Math.round(rawPrice / FX[cur]) : rawPrice);\n  if (priceEur < 20 || priceEur > maxBudget * 2) continue;\n\n  const title = String(raw.title || 'Classified Listing').trim();\n  const description = String(raw.description || raw.snippet || '').slice(0, 400);\n  const isDamagedOrParts = DAMAGED_RE.test(`${title} ${description}`);\n  const variantCohort = detectCohort(title, description);\n\n  normalized.push({\n    url,\n    market,\n    title,\n    description,\n    location: String(raw.location || raw.city || ''),\n    priceEur,\n    variantCohort,\n    isDamagedOrParts,\n    scrapedAt: new Date().toISOString(),\n  });\n}\n\nif (!normalized.length) return [];\n\n// Compute medians strictly within comparable non-damaged variant cohorts\nconst cohortPrices = {};\nfor (const item of normalized) {\n  if (item.isDamagedOrParts) continue;\n  if (!cohortPrices[item.variantCohort]) cohortPrices[item.variantCohort] = [];\n  cohortPrices[item.variantCohort].push(item.priceEur);\n}\n\nconst cohortStats = {};\nfor (const [cohort, prices] of Object.entries(cohortPrices)) {\n  const sorted = [...prices].sort((a, b) => a - b);\n  const mid = Math.floor(sorted.length / 2);\n  const medianEur = sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);\n  cohortStats[cohort] = { medianEur, comparableCount: sorted.length };\n}\n\nconst store = $getWorkflowStaticData('global');\nif (!store.seen || typeof store.seen !== 'object') store.seen = {};\nconst now = Date.now();\nfor (const [k, ts] of Object.entries(store.seen)) {\n  if (now - Number(ts) > 30 * 86400000) delete store.seen[k];\n}\n\nconst out = [];\nfor (const item of normalized) {\n  const prevPrice = histMap.get(item.url) || null;\n  const isPriceDrop = Boolean(prevPrice && item.priceEur <= prevPrice * 0.90);\n  const dropPct = isPriceDrop ? Math.round(((prevPrice - item.priceEur) / prevPrice) * 1000) / 10 : 0;\n  const isNew = !prevPrice && !store.seen[item.url];\n  if (!isNew && !isPriceDrop) continue;\n  store.seen[item.url] = now;\n\n  const stats = cohortStats[item.variantCohort] || { medianEur: item.priceEur, comparableCount: 1 };\n  const hasEnoughComparables = stats.comparableCount >= MIN_COHORT_SAMPLES && !item.isDamagedOrParts;\n  const medianEur = stats.medianEur;\n  const discountVsMedianPct = (hasEnoughComparables && medianEur > 0)\n    ? Math.round(((medianEur - item.priceEur) / medianEur) * 1000) / 10\n    : 0;\n  const estGrossProfitEur = hasEnoughComparables ? Math.max(0, medianEur - item.priceEur) : 0;\n\n  let dealCategory = 'baseline';\n  if (hasEnoughComparables && discountVsMedianPct >= minDiscount && item.priceEur <= maxBudget) {\n    dealCategory = 'arbitrage_flip';\n  } else if (isPriceDrop && !item.isDamagedOrParts) {\n    dealCategory = 'price_drop';\n  }\n\n  out.push({\n    json: {\n      ...item,\n      comparableCount: stats.comparableCount,\n      marketMedianEur: medianEur,\n      discountVsMedianPct,\n      estGrossProfitEur,\n      previousPriceEur: prevPrice,\n      isPriceDrop,\n      dropPct,\n      dealCategory,\n      buyerEmail: cfg.buyerEmail,\n      googleSheetId: cfg.googleSheetId,\n    }\n  });\n}\nreturn out;\n"
       },
       "id": "compute-medians-and-arbitrage-spread",
       "name": "Compute Medians & Arbitrage Spread",
@@ -789,7 +801,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ 'Evaluate this secondhand listing for cross-border resale arbitrage and scam risk:\\nMarket: ' + $json.market + '\\nTitle: ' + $json.title + '\\nDescription: ' + $json.description + '\\nLocation: ' + $json.location + '\\nAsking Price: €' + $json.priceEur + ' (Cross-border median: €' + $json.marketMedianEur + ', spread: ' + $json.discountVsMedianPct + '%, est gross profit: €' + $json.estGrossProfitEur + ')\\nPrice Drop: ' + ($json.isPriceDrop ? '-' + $json.dropPct + '%' : 'None') + '\\nURL: ' + $json.url + '\\n\\nUse your tools to verify live EUR FX rates and typical retail specs/model variants, score scam risk (0-100 where >60 means likely scam/damaged/accessories-only), give a verdict, and draft a concise polite buyer inquiry in the local market language.' }}",
+        "text": "={{ 'Evaluate this secondhand listing for cross-border resale arbitrage and scam risk:\\nMarket: ' + $json.market + '\\nVariant Cohort: ' + $json.variantCohort + ' (' + $json.comparableCount + ' comparable listings)\\nDamaged/Parts Flag: ' + $json.isDamagedOrParts + '\\nTitle: ' + $json.title + '\\nDescription: ' + $json.description + '\\nLocation: ' + $json.location + '\\nAsking Price: €' + $json.priceEur + ' (Cohort median: €' + $json.marketMedianEur + ', spread: ' + $json.discountVsMedianPct + '%, est gross profit: €' + $json.estGrossProfitEur + ')\\nPrice Drop: ' + ($json.isPriceDrop ? '-' + $json.dropPct + '%' : 'None') + '\\nURL: ' + $json.url + '\\n\\nUse your tools to verify live EUR FX rates and typical retail specs/model variants, score scam risk (0-100 where >60 means likely scam/damaged/accessories-only), give a verdict, and draft a concise polite buyer inquiry in the local market language.' }}",
         "hasOutputParser": true,
         "options": {
           "systemMessage": "You are an experienced European secondhand electronics and collectibles appraiser. Detect common classifieds traps (box-only listings, broken screens, iCloud locks, suspiciously low 70%-off scams) and produce realistic resale profit estimates."
