@@ -1,0 +1,1189 @@
+{
+  "name": "Qualify B2B hiring-intent leads with Apify, OpenAI & Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Qualify B2B hiring-intent leads with Apify, OpenAI & Slack\n\n### How it works\n1. Triggers weekdays on schedule or on demand via an SDR form and verifies your Apify and Sheets configuration.\n2. Scrapes newly posted roles across Greenhouse, Lever, and Ashby using [ATS Jobs Scraper](https://apify.com/forgecrawl/ats-jobs-scraper?fpr=forgecrawl) and deduplicates companies against 30-day memory plus Google Sheets.\n3. Enriches hiring companies with EU Impressum contacts, VAT/ICO IDs, and tech stack via [EU Contact & Impressum Enricher](https://apify.com/forgecrawl/eu-contact-impressum-enricher?fpr=forgecrawl).\n4. Validates every extracted email for syntax, DNS MX records, and disposable domains using [Bulk Email MX Validator](https://apify.com/forgecrawl/bulk-email-mx-validator?fpr=forgecrawl).\n5. Runs an AI ICP Qualification Agent to score fit (0-100), draft tailored outreach openers, log leads to Google Sheets, and send Slack plus Gmail digests.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_SLACK_CHANNEL_ID`, and `YOUR_SALES_EMAIL` in **Set Pipeline Config**.\n- [ ] Create `SeenAccounts`, `QualifiedLeads`, and `NurtureQueue` tabs in your Google Sheet.\n- [ ] Connect OpenAI, Google Sheets, Slack, and Gmail credentials in n8n.\n\n### Customization\nEdit target ATS boards, hiring keywords, and minimum ICP score threshold inside **Set Pipeline Config**.",
+        "height": 688,
+        "width": 480
+      },
+      "id": "ad7488ed-9d94-5cb0-9b53-c83f91ce35d1",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Schedule, SDR Form & Guard\n\nStarts daily or on-demand scans and halts early if placeholder tokens remain.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "24d89678-df6d-58b8-a272-f5c77a7bedd7",
+      "name": "Sticky Note - 1 Intake and Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. ATS Scrape & Account History\n\nCollects fresh Greenhouse/Lever/Ashby roles and filters out previously contacted companies.",
+        "height": 608,
+        "width": 704,
+        "color": 7
+      },
+      "id": "8b7a4603-2cd9-5f6f-b6fc-d28bec3a520f",
+      "name": "Sticky Note - 2 ATS Scrape and History",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. EU Impressum & Tech Stack\n\nChecks for new accounts and enriches Impressum contacts, VAT IDs, and tech stacks.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "b1f8655c-812a-5241-b54f-d3625429cc66",
+      "name": "Sticky Note - 3 EU Impressum Enrichment",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Bulk Email MX Validation\n\nVerifies DNS MX records and strips disposable or invalid addresses before scoring.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "00c4626f-1dcb-5666-8666-f7e41c7da4ed",
+      "name": "Sticky Note - 4 Bulk MX Validation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5a. AI ICP Qualification Agent\n\nScores hiring-intent fit (0-100) and drafts role-specific outreach openers.",
+        "height": 304,
+        "width": 944,
+        "color": 7
+      },
+      "id": "89d11e9f-5cf7-56e6-8d6a-a344f55ef0bc",
+      "name": "Sticky Note - 5a AI ICP Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3104,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5b. Reasoning & Homepage Tools\n\nGives the agent structured reasoning and live company homepage lookup.",
+        "height": 272,
+        "width": 944,
+        "color": 7
+      },
+      "id": "c9ae7baf-8104-54a9-b719-dba4fe189aa3",
+      "name": "Sticky Note - 5b Agent Tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3104,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Tier Routing & CRM Logging\n\nRoutes Tier-A leads into QualifiedLeads and lower-fit accounts into NurtureQueue.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "4a75949a-e7b2-5549-b998-a3f952a42177",
+      "name": "Sticky Note - 6 Tier Routing and CRM",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4096,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Sales Digest & HTML Export\n\nCompiles verified Tier-A accounts into a Slack summary and downloadable HTML brief.",
+        "height": 608,
+        "width": 640,
+        "color": 7
+      },
+      "id": "9c2ca44f-fe64-5f87-851a-70d7c457328f",
+      "name": "Sticky Note - 7 Digest Builder",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4880,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Slack & Email Delivery\n\nDelivers the daily hiring-intent brief to your sales channel and inbox.",
+        "height": 320,
+        "width": 512,
+        "color": 7
+      },
+      "id": "92224076-72fa-5de1-ae90-43a0c43f6b96",
+      "name": "Sticky Note - 8 Outreach Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5568,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Pipeline Error Alerts\n\nCaptures unexpected runtime failures and alerts your RevOps Slack channel.",
+        "height": 256,
+        "width": 512,
+        "color": 7
+      },
+      "id": "946c98de-cecc-56a4-89e6-e118c172e5f9",
+      "name": "Sticky Note - 9 Error Resilience",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5568,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "f54d9703-1eef-5695-a83d-a3868ebee705",
+      "name": "Daily Hiring Signal Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "B2B Hiring-Intent Account Scan",
+        "formDescription": "Run an ad-hoc ATS hiring-signal, EU Impressum, and MX verification scan.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "ATS Boards (comma-separated)",
+              "fieldType": "text",
+              "placeholder": "greenhouse:celonis, lever:personio, ashby:linear"
+            },
+            {
+              "fieldLabel": "Role Keyword Filter",
+              "fieldType": "text",
+              "placeholder": "engineer"
+            },
+            {
+              "fieldLabel": "Minimum ICP Score",
+              "fieldType": "number",
+              "placeholder": "70"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1341cd30-7a56-5790-ab2d-2786b3f714b0",
+      "name": "On-Demand Account Scan Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "cfg-2",
+              "name": "boards",
+              "value": "={{ ($json['ATS Boards (comma-separated)'] ? $json['ATS Boards (comma-separated)'].split(',').map(s => s.trim()).filter(Boolean) : ['greenhouse:celonis', 'lever:personio', 'ashby:linear']) }}",
+              "type": "array"
+            },
+            {
+              "id": "cfg-3",
+              "name": "keyword",
+              "value": "={{ $json['Role Keyword Filter'] || 'engineer' }}",
+              "type": "string"
+            },
+            {
+              "id": "cfg-4",
+              "name": "minIcpScore",
+              "value": "={{ Number($json['Minimum ICP Score'] || 70) }}",
+              "type": "number"
+            },
+            {
+              "id": "cfg-5",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-6",
+              "name": "slackChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-7",
+              "name": "salesEmail",
+              "value": "YOUR_SALES_EMAIL",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c578f98-f0ea-57c6-8526-45cccf178b17",
+      "name": "Set Pipeline Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.googleSheetId }}",
+              "rightValue": "YOUR_GOOGLE_SHEET_ID",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dd51b180-353f-550f-91d6-ef418fb083fe",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Configure apifyToken and googleSheetId inside 'Set Pipeline Config' before running."
+      },
+      "id": "57c1a8ab-6620-5ba9-a7b7-a2d7f9533aa8",
+      "name": "Stop: Missing Credentials",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        528,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~ats-jobs-scraper/run-sync-get-dataset-items?token={{ $('Set Pipeline Config').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ boards: $('Set Pipeline Config').first().json.boards, keyword: $('Set Pipeline Config').first().json.keyword, remoteOnly: false, maxItemsPerBoard: 25, onlyNewListings: true, monitorStateName: 'n8n-b2b-hiring-intent' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "8235cd95-c66b-5b0a-bf33-105d74f6ccaf",
+      "name": "Scrape ATS Job Boards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Pipeline Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SeenAccounts",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "18b13620-843b-58a4-ad97-1eb5e0a252b3",
+      "name": "Read Seen Accounts (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nconst TTL_MS = 30 * 24 * 60 * 60 * 1000;\nconst MAX_KEYS = 5000;\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenJobs || typeof staticData.seenJobs !== 'object') {\n  staticData.seenJobs = {};\n}\n// Prune expired 30-day keys\nfor (const [k, ts] of Object.entries(staticData.seenJobs)) {\n  if (typeof ts !== 'number' || now - ts > TTL_MS) {\n    delete staticData.seenJobs[k];\n  }\n}\n\nconst rawJobs = $('Scrape ATS Job Boards').all().map((i) => i.json).filter((j) => j && j.company && j.title);\nlet seenSheetRows = [];\ntry {\n  seenSheetRows = $('Read Seen Accounts (Sheets)').all().map((i) => i.json);\n} catch {\n  seenSheetRows = [];\n}\nconst seenCompanies = new Set(\n  seenSheetRows\n    .map((r) => String(r.company || r.domain || '').trim().toLowerCase())\n    .filter(Boolean)\n);\n\nconst byCompany = new Map();\nfor (const job of rawJobs) {\n  const companySlug = String(job.company || '').trim().toLowerCase();\n  if (!companySlug || seenCompanies.has(companySlug)) continue;\n\n  const dedupKey = `${job.provider || 'ats'}:${companySlug}:${job.id || job.url || job.title}`;\n  if (staticData.seenJobs[dedupKey]) continue;\n  staticData.seenJobs[dedupKey] = now;\n\n  if (!byCompany.has(companySlug)) {\n    byCompany.set(companySlug, {\n      company: companySlug,\n      provider: String(job.provider || 'ats'),\n      websiteUrl: `https://${companySlug.replace(/[^a-z0-9-]/g, '')}.com`,\n      jobs: [],\n      remoteCount: 0,\n      seniorOrExecCount: 0,\n    });\n  }\n  const bucket = byCompany.get(companySlug);\n  bucket.jobs.push({\n    title: String(job.title || ''),\n    location: String(job.location || ''),\n    department: String(job.department || ''),\n    seniority: job.seniority || 'mid',\n    isRemote: Boolean(job.isRemote),\n    url: String(job.url || ''),\n  });\n  if (job.isRemote) bucket.remoteCount += 1;\n  if (['senior', 'staff', 'lead', 'executive'].includes(String(job.seniority || '').toLowerCase())) {\n    bucket.seniorOrExecCount += 1;\n  }\n}\n\n// Enforce hard cap on static data keys\nconst entries = Object.entries(staticData.seenJobs);\nif (entries.length > MAX_KEYS) {\n  entries.sort((a, b) => b[1] - a[1]);\n  staticData.seenJobs = Object.fromEntries(entries.slice(0, MAX_KEYS));\n}\n\nconst accounts = Array.from(byCompany.values()).map((acc) => {\n  const openRoleCount = acc.jobs.length;\n  const remoteRatio = openRoleCount > 0 ? Math.round((acc.remoteCount / openRoleCount) * 100) : 0;\n  const hiringVelocityScore = Math.min(100, openRoleCount * 12 + acc.seniorOrExecCount * 10 + (remoteRatio >= 50 ? 10 : 0));\n  return {\n    json: {\n      company: acc.company,\n      provider: acc.provider,\n      websiteUrl: acc.websiteUrl,\n      openRoleCount,\n      remoteRatio,\n      seniorOrExecCount: acc.seniorOrExecCount,\n      hiringVelocityScore,\n      sampleRoles: acc.jobs.slice(0, 5),\n      topJobUrl: acc.jobs[0]?.url || '',\n    },\n  };\n});\n\nif (accounts.length === 0) {\n  return [{ json: { hasNewAccounts: false, accountCount: 0, accounts: [] } }];\n}\nreturn [{ json: { hasNewAccounts: true, accountCount: accounts.length, accounts: accounts.map((a) => a.json) } }];\n"
+      },
+      "id": "18a35122-e2bb-54e6-8757-0fe0109a4542",
+      "name": "Group Hiring Signals by Company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-acc",
+              "leftValue": "={{ $json.hasNewAccounts }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4d25804d-9149-5e8b-b49c-1d4f7569be16",
+      "name": "Any New Hiring Accounts?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Set Pipeline Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "B2B Hiring-Intent Radar: No newly opened roles matched your target ATS boards today.",
+        "otherOptions": {}
+      },
+      "id": "386801cc-f2fc-5624-88c0-221c689683e8",
+      "name": "Post Slack: No New Hiring Signals",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        368
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json;\nconst accounts = Array.isArray(payload.accounts) ? payload.accounts : [];\nconst startUrls = Array.from(new Set(accounts.map((a) => a.websiteUrl).filter(Boolean)));\nreturn [{ json: { startUrls, accounts } }];\n"
+      },
+      "id": "3e8f6ff2-d68b-5fa5-ba38-447c71890209",
+      "name": "Prepare Enrichment Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~eu-contact-impressum-enricher/run-sync-get-dataset-items?token={{ $('Set Pipeline Config').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ startUrls: $json.startUrls, maxPagesPerDomain: 5, verifyEmailMx: true, detectTechStack: true, concurrency: 5 }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "8ee8698f-6f70-527a-a023-1aa9f4c9be8d",
+      "name": "Enrich EU Impressum & Tech Stack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $('Prepare Enrichment Batch').first().json;\nconst accounts = Array.isArray(prep.accounts) ? prep.accounts : [];\nconst enrichRows = $input.all().map((i) => i.json).filter((r) => r && (r.domain || r.inputUrl));\n\nconst enrichByHost = new Map();\nfor (const row of enrichRows) {\n  const host = String(row.domain || '').toLowerCase().replace(/^www\\./, '');\n  if (host) enrichByHost.set(host, row);\n}\n\nconst allEmails = new Set();\nconst merged = accounts.map((acc) => {\n  const host = acc.websiteUrl.replace(/^https?:\\/\\//i, '').replace(/^www\\./, '').split('/')[0].toLowerCase();\n  const enr = enrichByHost.get(host) || {};\n  const emails = Array.from(new Set([...(enr.validMxEmails || []), ...(enr.emails || [])].map((e) => String(e).trim().toLowerCase()).filter(Boolean)));\n  for (const e of emails) allEmails.add(e);\n  return {\n    ...acc,\n    domain: enr.domain || host,\n    companyTitle: enr.companyTitle || acc.company,\n    metaDescription: enr.metaDescription || '',\n    candidateEmails: emails,\n    phones: Array.isArray(enr.phones) ? enr.phones : [],\n    vatIds: Array.isArray(enr.vatIds) ? enr.vatIds : [],\n    ico: enr.ico || null,\n    managingDirectors: Array.isArray(enr.managingDirectors) ? enr.managingDirectors : [],\n    techStack: Array.isArray(enr.techStack) ? enr.techStack : [],\n    linkedinUrl: enr.socialProfiles?.linkedin?.[0] || '',\n    impressumUrl: enr.impressumUrl || '',\n  };\n});\n\nconst emailList = Array.from(allEmails);\nreturn [{\n  json: {\n    emails: emailList.length > 0 ? emailList : ['contact@example.com'],\n    hasCandidateEmails: emailList.length > 0,\n    mergedAccounts: merged,\n  },\n}];\n"
+      },
+      "id": "999ba021-bf16-5cd7-b1a6-8989d6cbfb85",
+      "name": "Extract Candidate Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2368,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~bulk-email-mx-validator/run-sync-get-dataset-items?token={{ $('Set Pipeline Config').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ emails: $json.emails }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "ec02b9fb-26cd-59fe-847e-19f9bdcb7340",
+      "name": "Validate Emails (MX & Disposable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2608,
+        176
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Extract Candidate Emails').first().json;\nconst accounts = Array.isArray(base.mergedAccounts) ? base.mergedAccounts : [];\nconst mxRows = $input.all().map((i) => i.json).filter((r) => r && r.email);\n\nconst mxMap = new Map();\nfor (const r of mxRows) {\n  mxMap.set(String(r.email).toLowerCase(), r);\n}\n\nconst out = [];\nfor (const acc of accounts) {\n  const verified = (acc.candidateEmails || [])\n    .map((e) => mxMap.get(e))\n    .filter((v) => v && v.validSyntax && v.hasMx && !v.isDisposable && v.deliverableLikely);\n\n  const personalFirst = verified.sort((a, b) => Number(Boolean(a.isRoleAccount)) - Number(Boolean(b.isRoleAccount)));\n  const primaryEmail = personalFirst[0]?.email || '';\n  const isRoleAccount = Boolean(personalFirst[0]?.isRoleAccount);\n\n  if (primaryEmail || acc.hiringVelocityScore >= 60) {\n    out.push({\n      json: {\n        ...acc,\n        primaryEmail,\n        isRoleAccount,\n        verifiedEmailCount: verified.length,\n        verifiedEmails: verified.map((v) => v.email),\n      },\n    });\n  }\n}\n\nreturn out.length > 0 ? out : [{ json: { skippedAll: true, company: 'none', primaryEmail: '', hiringVelocityScore: 0 } }];\n"
+      },
+      "id": "e95cb895-57a3-5ef8-9831-4af48d818a08",
+      "name": "Merge Verified Contacts & Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2864,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "34d21b73-0a4d-54c8-b1cd-b29d0d7f1f5f",
+      "name": "Loop Over Enriched Accounts",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3152,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Evaluate this hiring company for B2B outbound fit:\\nCompany: ' + $json.companyTitle + ' (' + $json.domain + ')\\nOpen roles: ' + $json.openRoleCount + ' (Senior/Exec: ' + $json.seniorOrExecCount + ', Remote: ' + $json.remoteRatio + '%)\\nSample roles: ' + JSON.stringify($json.sampleRoles) + '\\nTech stack: ' + JSON.stringify($json.techStack) + '\\nManaging directors: ' + JSON.stringify($json.managingDirectors) + '\\nVAT/ICO: ' + JSON.stringify($json.vatIds) + ' / ' + ($json.ico || 'n/a') + '\\nPrimary verified email: ' + ($json.primaryEmail || 'none') + '\\nReturn structured JSON with icpScore (0-100), tier (A/B/C), buyingSignalSummary, and personalizedOpener.' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a B2B Revenue Operations analyst. Use the Think tool and optionally inspect the company homepage before assigning an objective 0-100 ICP score and writing a concise, non-spammy 2-sentence outreach opener referencing their actual open roles and tech stack."
+        }
+      },
+      "id": "16e57f03-e113-5afb-8829-7f7fbc4e0e85",
+      "name": "AI ICP Qualification Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3408,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "ca842e5e-2637-50a8-8695-609037b70257",
+      "name": "OpenAI Chat Model (gpt-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3680,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"icpScore\": {\"type\": \"number\"}, \"tier\": {\"type\": \"string\", \"enum\": [\"A\", \"B\", \"C\"]}, \"buyingSignalSummary\": {\"type\": \"string\"}, \"personalizedOpener\": {\"type\": \"string\"}}, \"required\": [\"icpScore\", \"tier\", \"buyingSignalSummary\", \"personalizedOpener\"]}"
+      },
+      "id": "b32021da-be1b-5f5f-a336-8c9610bb3be8",
+      "name": "Structured ICP Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3888,
+        64
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5721908f-2689-5d8c-be90-5a6f412e1c27",
+      "name": "Think Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch a company homepage URL to confirm product positioning and B2B focus before scoring ICP fit.",
+        "url": "={{ $fromAI('companyUrl', 'Full https URL of the company website to inspect', 'string') }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "17ab166e-740f-5dd3-9f13-09d57f59264b",
+      "name": "Live Company Homepage Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3696,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const minScore = Number($('Set Pipeline Config').first().json.minIcpScore || 70);\nconst items = $input.all();\nlet origItems = [];\ntry {\n  origItems = $('Merge Verified Contacts & Signals').all();\n} catch {\n  origItems = [];\n}\nconst normalized = [];\n\nfor (let idx = 0; idx < items.length; idx++) {\n  const j = items[idx]?.json || {};\n  const orig = origItems[idx]?.json || {};\n  const base = { ...orig, ...j };\n  if (base.skippedAll) continue;\n  const out = j.output || j;\n  const icpScore = Number(out.icpScore ?? base.hiringVelocityScore ?? 50);\n  const tier = out.tier || (icpScore >= minScore ? 'A' : icpScore >= 45 ? 'B' : 'C');\n  normalized.push({\n    json: {\n      company: base.companyTitle || base.company || 'Unknown',\n      domain: base.domain || '',\n      primaryEmail: base.primaryEmail || '',\n      verifiedEmailCount: Number(base.verifiedEmailCount || 0),\n      openRoleCount: Number(base.openRoleCount || 0),\n      hiringVelocityScore: Number(base.hiringVelocityScore || 0),\n      icpScore,\n      tier,\n      isTierA: icpScore >= minScore && tier === 'A',\n      techStack: Array.isArray(base.techStack) ? base.techStack.join(', ') : String(base.techStack || ''),\n      vatId: Array.isArray(base.vatIds) ? (base.vatIds[0] || '') : '',\n      managingDirector: Array.isArray(base.managingDirectors) ? (base.managingDirectors[0] || '') : '',\n      buyingSignalSummary: out.buyingSignalSummary || 'Active technical hiring detected across ATS boards.',\n      personalizedOpener: out.personalizedOpener || '',\n      topJobUrl: base.topJobUrl || '',\n      scoredAt: new Date().toISOString(),\n    },\n  });\n}\n\nreturn normalized;\n"
+      },
+      "id": "e6772807-c8ce-51f6-a20e-d154f4374437",
+      "name": "Normalize Scored Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4144,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Tier A Qualified",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "tier-a",
+                    "leftValue": "={{ $json.isTierA }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Tier B/C Nurture",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "tier-bc",
+                    "leftValue": "={{ $json.isTierA }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a04b0b2b-5b68-5ef8-ae1e-9f3430fff86c",
+      "name": "Route by ICP Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4384,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Pipeline Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "QualifiedLeads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "459d447b-5bd2-51fe-a5b1-62aa5d02ec89",
+      "name": "Append Qualified Leads (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4640,
+        96
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Pipeline Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "NurtureQueue",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "99456e86-9eee-5f14-a913-43079a050da6",
+      "name": "Log Nurture Accounts (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4640,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all().map((i) => i.json).filter((l) => l && l.company);\nconst dateStr = new Date().toISOString().slice(0, 10);\n\nconst lines = leads.map((l, idx) =>\n  `${idx + 1}. *${l.company}* (${l.domain}) \u2014 ICP *${l.icpScore}/100* | ${l.openRoleCount} open roles\\n` +\n  `   \u2022 Contact: ${l.primaryEmail || 'N/A'} | Tech: ${l.techStack || 'N/A'}\\n` +\n  `   \u2022 Signal: ${l.buyingSignalSummary}\\n` +\n  `   \u2022 Opener: _${l.personalizedOpener}_`\n);\n\nconst slackText = leads.length > 0\n  ? `*B2B Hiring-Intent Digest (${dateStr})* \u2014 ${leads.length} Tier-A account(s) qualified:\\n\\n${lines.join('\\n\\n')}`\n  : `B2B Hiring-Intent Digest (${dateStr}): 0 Tier-A accounts qualified in this run.`;\n\nconst htmlRows = leads.map((l) =>\n  `<tr><td>${l.company}</td><td>${l.domain}</td><td>${l.icpScore}</td><td>${l.openRoleCount}</td><td>${l.primaryEmail}</td><td>${l.techStack}</td><td>${l.personalizedOpener}</td></tr>`\n).join('');\n\nconst htmlReport = `<!doctype html><html><head><meta charset=\"utf-8\"><title>B2B Hiring-Intent Digest ${dateStr}</title></head>` +\n  `<body><h1>B2B Hiring-Intent Qualified Accounts (${dateStr})</h1>` +\n  `<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\"><thead><tr><th>Company</th><th>Domain</th><th>ICP</th><th>Open Roles</th><th>Verified Email</th><th>Tech Stack</th><th>Draft Opener</th></tr></thead>` +\n  `<tbody>${htmlRows}</tbody></table></body></html>`;\n\nreturn [{\n  json: {\n    dateStr,\n    qualifiedCount: leads.length,\n    slackText,\n    emailSubject: `B2B Hiring-Intent Digest (${dateStr}): ${leads.length} Tier-A Lead(s)`,\n    htmlReport,\n  },\n}];\n"
+      },
+      "id": "a3c0fc5e-f2c6-545d-9ed8-13568181d05c",
+      "name": "Build Sales Outreach Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4944,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "htmlReport",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ 'b2b-hiring-digest-' + $json.dateStr + '.html' }}"
+        }
+      },
+      "id": "8276e3bb-9111-58f1-993f-d907f0391a4c",
+      "name": "Convert Brief to HTML File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5248,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Set Pipeline Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $('Build Sales Outreach Digest').first().json.slackText }}",
+        "otherOptions": {}
+      },
+      "id": "54cd0e7b-db06-5ee6-a199-cdfdc5032dfb",
+      "name": "Post Tier-A Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5632,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Set Pipeline Config').first().json.salesEmail }}",
+        "subject": "={{ $('Build Sales Outreach Digest').first().json.emailSubject }}",
+        "emailType": "html",
+        "message": "={{ $('Build Sales Outreach Digest').first().json.htmlReport }}",
+        "options": {}
+      },
+      "id": "434b3f6e-98c5-52f7-a8b2-24e94cf8d4d9",
+      "name": "Send Email Outreach Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        5888,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "30bfd737-af48-5e41-96cb-5d32294f1abd",
+      "name": "On Pipeline Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        5632,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ 'B2B Hiring-Intent Pipeline error in node ' + ($json.execution?.lastNodeExecuted || 'unknown') + ': ' + ($json.execution?.error?.message || 'Unexpected error') }}",
+        "otherOptions": {}
+      },
+      "id": "aaab737b-486f-5db4-a4df-0edf3a95900f",
+      "name": "Alert Slack on Pipeline Error",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5888,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Daily Hiring Signal Schedule": {
+      "main": [
+        [
+          {
+            "node": "Set Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On-Demand Account Scan Form": {
+      "main": [
+        [
+          {
+            "node": "Set Pipeline Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Pipeline Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Scrape ATS Job Boards",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Credentials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape ATS Job Boards": {
+      "main": [
+        [
+          {
+            "node": "Read Seen Accounts (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Seen Accounts (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Group Hiring Signals by Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group Hiring Signals by Company": {
+      "main": [
+        [
+          {
+            "node": "Any New Hiring Accounts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Hiring Accounts?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enrichment Batch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Slack: No New Hiring Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enrichment Batch": {
+      "main": [
+        [
+          {
+            "node": "Enrich EU Impressum & Tech Stack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich EU Impressum & Tech Stack": {
+      "main": [
+        [
+          {
+            "node": "Extract Candidate Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Candidate Emails": {
+      "main": [
+        [
+          {
+            "node": "Validate Emails (MX & Disposable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Emails (MX & Disposable)": {
+      "main": [
+        [
+          {
+            "node": "Merge Verified Contacts & Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Verified Contacts & Signals": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Enriched Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Enriched Accounts": {
+      "main": [
+        [
+          {
+            "node": "Normalize Scored Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI ICP Qualification Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI ICP Qualification Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Enriched Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (gpt-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI ICP Qualification Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured ICP Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI ICP Qualification Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI ICP Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live Company Homepage Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI ICP Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Scored Leads": {
+      "main": [
+        [
+          {
+            "node": "Route by ICP Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by ICP Tier": {
+      "main": [
+        [
+          {
+            "node": "Append Qualified Leads (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Nurture Accounts (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Qualified Leads (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Build Sales Outreach Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sales Outreach Digest": {
+      "main": [
+        [
+          {
+            "node": "Convert Brief to HTML File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Brief to HTML File": {
+      "main": [
+        [
+          {
+            "node": "Post Tier-A Digest to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Outreach Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On Pipeline Error": {
+      "main": [
+        [
+          {
+            "node": "Alert Slack on Pipeline Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

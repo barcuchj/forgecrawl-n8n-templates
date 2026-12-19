@@ -1,0 +1,1104 @@
+{
+  "name": "Track competitor App Store & Reddit churn signals with Apify & OpenAI",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Track competitor App Store & Reddit churn signals with Apify & OpenAI\n\n### How it works\n1. Runs weekly on schedule or on demand via a product webhook and validates your Apify and Notion settings.\n2. Collects 1-2 star competitor reviews via [App Store Reviews Scraper](https://apify.com/forgecrawl/appstore-reviews-apps-scraper?fpr=forgecrawl) in parallel with churn discussions from [Reddit AI Research Scraper](https://apify.com/forgecrawl/reddit-ai-research-scraper?fpr=forgecrawl).\n3. Deduplicates feedback with a 90-day sliding window, classifies complaints (crashes, billing, missing features, UX), and groups recurring pain clusters.\n4. Uses an AI Churn & Feature-Gap Agent with live iTunes metadata lookup to score churn risk and generate counter-positioning battlecards.\n5. Logs structured evidence to Google Sheets, creates Notion roadmap cards, exports a Markdown battlecard, and posts Slack alerts with P0 crash escalations.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_NOTION_DATABASE_ID`, and `YOUR_SLACK_CHANNEL_ID` in **Set Competitor Radar Config**.\n- [ ] Connect OpenAI, Google Sheets, Notion, and Slack credentials in n8n.\n- [ ] Add your competitor Apple App IDs and target subreddits in **Set Competitor Radar Config**.\n\n### Customization\nAdjust the minimum churn urgency score, target country store, or Reddit search query inside **Set Competitor Radar Config**.",
+        "height": 688,
+        "width": 480
+      },
+      "id": "2ef73ab5-34a7-503f-b852-d5357946cea3",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Weekly Schedule, Webhook & Guard\n\nTriggers scheduled or PM-initiated competitor audits and blocks placeholder tokens.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "5c92ba9c-8332-5456-be92-143b5dc0997c",
+      "name": "Sticky Note - 1 Triggers and Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Parallel App Store & Reddit Scrape\n\nFetches 1-2 star App Store reviews and Reddit complaint threads simultaneously.",
+        "height": 608,
+        "width": 672,
+        "color": 7
+      },
+      "id": "0c706c4c-c390-50a6-bf61-d6477abdf5f6",
+      "name": "Sticky Note - 2 Cross-Channel Scrape",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Pain-Point Deduplication & Tagging\n\nDeduplicates reviews and posts over 90 days and classifies churn drivers.",
+        "height": 608,
+        "width": 704,
+        "color": 7
+      },
+      "id": "23ec2a1e-8e80-5f97-8fdd-e718a16b5f21",
+      "name": "Sticky Note - 3 Deduplication and Tags",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Pain Cluster Aggregation\n\nGroups cross-channel complaints and isolates high-urgency feature gaps.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "32b96614-da09-5aa2-9450-4d1341af2b8f",
+      "name": "Sticky Note - 4 Cluster Filtering",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5a. AI Churn & Feature-Gap Agent\n\nSynthesizes root causes, churn risk scores, and competitive battlecards.",
+        "height": 304,
+        "width": 944,
+        "color": 7
+      },
+      "id": "49236319-2c6c-521f-9190-6b945a23b4eb",
+      "name": "Sticky Note - 5a AI Churn Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5b. Think & Live iTunes Lookup\n\nVerifies current app versions and release cadence before proposing roadmap items.",
+        "height": 272,
+        "width": 944,
+        "color": 7
+      },
+      "id": "446d0c4b-fac5-587d-98b6-2ff7fb0df007",
+      "name": "Sticky Note - 5b Agent Tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Roadmap & Evidence Logging\n\nWrites raw churn clusters to Google Sheets and opens Notion feature-gap cards.",
+        "height": 608,
+        "width": 640,
+        "color": 7
+      },
+      "id": "e76dd616-5135-5ef8-a988-a14ed2fe61be",
+      "name": "Sticky Note - 6 Sheets and Notion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4032,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Weekly Battlecard Compiler\n\nFormats an executive summary and exports a shareable Markdown battlecard.",
+        "height": 608,
+        "width": 624,
+        "color": 7
+      },
+      "id": "0f7cf7a4-4e4f-54d8-b1b0-2deb56e1b26b",
+      "name": "Sticky Note - 7 Battlecard Export",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Slack Digest & Crash Escalation\n\nPosts the weekly radar digest and escalates urgent P0 crash spikes.",
+        "height": 336,
+        "width": 672,
+        "color": 7
+      },
+      "id": "d0a14f3c-2b61-5a4b-b7eb-da7c7c73d623",
+      "name": "Sticky Note - 8 Slack Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5392,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Error Monitoring\n\nCaptures unexpected workflow failures and notifies the product ops channel.",
+        "height": 240,
+        "width": 672,
+        "color": 7
+      },
+      "id": "a448f412-b8ff-57bb-8787-631dd8f0274e",
+      "name": "Sticky Note - 9 Error Resilience",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5392,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "20dbceb7-8e1f-5816-9bde-e52c09a1747a",
+      "name": "Weekly Churn Radar Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "competitor-churn-radar",
+        "options": {}
+      },
+      "id": "9e5dfe9d-13d8-5790-b7c9-4f10441d3ac1",
+      "name": "Product PM Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "appIds",
+              "value": "={{ $json.body?.appIds || ['1232780281', '1491071483'] }}",
+              "type": "array"
+            },
+            {
+              "id": "r3",
+              "name": "country",
+              "value": "={{ $json.body?.country || 'us' }}",
+              "type": "string"
+            },
+            {
+              "id": "r4",
+              "name": "subreddits",
+              "value": "={{ $json.body?.subreddits || ['Notion', 'productivity', 'SaaS'] }}",
+              "type": "array"
+            },
+            {
+              "id": "r5",
+              "name": "searchQuery",
+              "value": "={{ $json.body?.searchQuery || 'switching OR alternative OR slow OR pricing' }}",
+              "type": "string"
+            },
+            {
+              "id": "r6",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "r7",
+              "name": "notionDatabaseId",
+              "value": "YOUR_NOTION_DATABASE_ID",
+              "type": "string"
+            },
+            {
+              "id": "r8",
+              "name": "slackChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e06abb3-14d2-5087-b568-305c5c7f5cf7",
+      "name": "Set Competitor Radar Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "tok",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "abe57874-687e-5d9c-826a-761714e0a68d",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Set your real Apify API token inside 'Set Competitor Radar Config' before running."
+      },
+      "id": "30f33b16-ec54-5441-b874-5b35ef329034",
+      "name": "Stop: Missing Apify Token",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        528,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~appstore-reviews-apps-scraper/run-sync-get-dataset-items?token={{ $('Set Competitor Radar Config').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ appIds: $('Set Competitor Radar Config').first().json.appIds, country: $('Set Competitor Radar Config').first().json.country, maxReviewsPerApp: 40, maxRating: 2, onlyNewReviews: true, monitorStateName: 'n8n-churn-radar-appstore' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7ddf4718-a96b-5d1d-8f8f-296696a5b5b6",
+      "name": "Scrape 1-2 Star App Reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~reddit-ai-research-scraper/run-sync-get-dataset-items?token={{ $('Set Competitor Radar Config').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ subreddits: $('Set Competitor Radar Config').first().json.subreddits, searchQuery: $('Set Competitor Radar Config').first().json.searchQuery, sort: 'new', timeFilter: 'week', minScore: 3, maxPosts: 30, includeComments: true, maxCommentsPerPost: 10, onlyNewPosts: true, monitorStateName: 'n8n-churn-radar-reddit' }) }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "dcc161f8-3223-57f9-81ea-9435d5700a66",
+      "name": "Scrape Reddit Churn Threads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "e0cbd173-d4ec-5fd3-a877-0ec52a074e7d",
+      "name": "Merge Cross-Channel Feedback",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1216,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nconst TTL_MS = 90 * 24 * 60 * 60 * 1000;\nconst MAX_KEYS = 5000;\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.seenFeedback || typeof staticData.seenFeedback !== 'object') {\n  staticData.seenFeedback = {};\n}\nfor (const [k, ts] of Object.entries(staticData.seenFeedback)) {\n  if (typeof ts !== 'number' || now - ts > TTL_MS) delete staticData.seenFeedback[k];\n}\n\nconst raw = $input.all().map((i) => i.json).filter(Boolean);\nconst evidence = [];\n\nconst rules = [\n  { cat: 'crash_bug', re: /\\b(crash|freeze|froze|bug|broken|glitch|won't open|error|sync fail|data loss)\\b/i, weight: 35 },\n  { cat: 'billing_pricing', re: /\\b(price|pricing|expensive|refund|cancel|subscription|paywall|billing|charge)\\b/i, weight: 30 },\n  { cat: 'switching_intent', re: /\\b(switching|alternative|migrating|moved to|leaving|uninstall|goodbye)\\b/i, weight: 40 },\n  { cat: 'performance_ux', re: /\\b(slow|lag|sluggish|bloated|confusing|clunky|offline|loading)\\b/i, weight: 22 },\n  { cat: 'missing_feature', re: /\\b(wish|missing|doesn't support|no way to|please add|lack of|feature request)\\b/i, weight: 25 },\n];\n\nfor (const item of raw) {\n  const isAppStore = Boolean(item.reviewId || item.appId);\n  const isReddit = Boolean(item.subreddit || item.permalink);\n  if (!isAppStore && !isReddit) continue;\n\n  const source = isAppStore ? 'appstore' : 'reddit';\n  const itemId = isAppStore\n    ? `app:${item.appId || 'x'}:${item.reviewId || item.title}`\n    : `reddit:${item.subreddit || 'x'}:${item.id || item.permalink}`;\n\n  if (staticData.seenFeedback[itemId]) continue;\n  staticData.seenFeedback[itemId] = now;\n\n  const title = String(item.title || '').trim();\n  const body = String(isAppStore ? (item.content || '') : (item.selftext || item.markdown || '')).trim();\n  const text = `${title} ${body}`.slice(0, 1200);\n  if (!text.trim()) continue;\n\n  const matchedCats = [];\n  let urgency = isAppStore ? (item.rating === 1 ? 35 : 22) : Math.min(35, 10 + Number(item.score || 0));\n  if (item.hasCrashMention) {\n    matchedCats.push('crash_bug');\n    urgency += 20;\n  }\n  if (item.hasBillingMention) {\n    matchedCats.push('billing_pricing');\n    urgency += 15;\n  }\n  for (const r of rules) {\n    if (r.re.test(text) && !matchedCats.includes(r.cat)) {\n      matchedCats.push(r.cat);\n      urgency += r.weight;\n    }\n  }\n  const primaryCategory = matchedCats[0] || 'general_friction';\n\n  evidence.push({\n    source,\n    itemId,\n    productOrCommunity: isAppStore ? String(item.appName || item.appId) : `r/${item.subreddit}`,\n    appId: isAppStore ? String(item.appId || '') : '',\n    primaryCategory,\n    categories: matchedCats.length ? matchedCats : ['general_friction'],\n    urgencyScore: Math.min(100, urgency),\n    ratingOrScore: isAppStore ? Number(item.rating || 0) : Number(item.score || 0),\n    title,\n    excerpt: body.replace(/\\s+/g, ' ').slice(0, 280),\n    url: isAppStore ? `https://apps.apple.com/app/id${item.appId || ''}` : String(item.url || item.permalink || ''),\n    createdAt: String(item.updatedAt || item.createdIso || new Date().toISOString()),\n  });\n}\n\nconst keys = Object.entries(staticData.seenFeedback);\nif (keys.length > MAX_KEYS) {\n  keys.sort((a, b) => b[1] - a[1]);\n  staticData.seenFeedback = Object.fromEntries(keys.slice(0, MAX_KEYS));\n}\n\nreturn [{ json: { hasSignals: evidence.length > 0, totalSignals: evidence.length, evidence } }];\n"
+      },
+      "id": "b37c6fb0-5d01-5699-82d4-3bd9a050ea5e",
+      "name": "Deduplicate & Cluster Pain Points",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "sig",
+              "leftValue": "={{ $json.hasSignals }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8f106ea7-5be1-51ff-b4df-080ec2128a9f",
+      "name": "Any New Churn Signals?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Radar Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "Competitor Churn Radar: No new 1-2 star App Store reviews or Reddit churn threads this period.",
+        "otherOptions": {}
+      },
+      "id": "a856b450-e962-5de7-8149-32e7b561a9fe",
+      "name": "Slack: Quiet Week Update",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        368
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const evidence = $input.first().json.evidence || [];\nconst clusters = new Map();\n\nfor (const ev of evidence) {\n  const key = `${ev.primaryCategory}`;\n  if (!clusters.has(key)) {\n    clusters.set(key, {\n      category: ev.primaryCategory,\n      mentionCount: 0,\n      appStoreCount: 0,\n      redditCount: 0,\n      maxUrgency: 0,\n      sumUrgency: 0,\n      appIds: new Set(),\n      communities: new Set(),\n      quotes: [],\n    });\n  }\n  const c = clusters.get(key);\n  c.mentionCount += 1;\n  if (ev.source === 'appstore') c.appStoreCount += 1;\n  else c.redditCount += 1;\n  c.maxUrgency = Math.max(c.maxUrgency, ev.urgencyScore);\n  c.sumUrgency += ev.urgencyScore;\n  if (ev.appId) c.appIds.add(ev.appId);\n  c.communities.add(ev.productOrCommunity);\n  if (c.quotes.length < 5) {\n    c.quotes.push(`[${ev.source}/${ev.productOrCommunity}] ${ev.title}: ${ev.excerpt}`);\n  }\n}\n\nreturn Array.from(clusters.values())\n  .map((c) => ({\n    json: {\n      category: c.category,\n      mentionCount: c.mentionCount,\n      appStoreCount: c.appStoreCount,\n      redditCount: c.redditCount,\n      avgUrgency: Math.round(c.sumUrgency / c.mentionCount),\n      urgencyScore: Math.min(100, c.maxUrgency + Math.min(20, c.mentionCount * 3)),\n      appIds: Array.from(c.appIds),\n      communities: Array.from(c.communities),\n      sampleQuotes: c.quotes,\n    },\n  }))\n  .sort((a, b) => b.json.urgencyScore - a.json.urgencyScore);\n"
+      },
+      "id": "4ae2644b-f233-5bb9-acc4-467bde942006",
+      "name": "Aggregate Top Pain Clusters",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "urg",
+              "leftValue": "={{ $json.urgencyScore }}",
+              "rightValue": 40,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4b230e37-a7bd-5204-b2c5-690a06651245",
+      "name": "Filter High-Urgency Clusters",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        2544,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "6e108ffd-6d91-550c-a530-f6e47b3c9359",
+      "name": "Loop Over Pain Clusters",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2784,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Analyze this competitor churn cluster across App Store and Reddit:\\nCategory: ' + $json.category + '\\nMentions: ' + $json.mentionCount + ' (App Store: ' + $json.appStoreCount + ', Reddit: ' + $json.redditCount + ')\\nUrgency Score: ' + $json.urgencyScore + '/100\\nApp IDs: ' + JSON.stringify($json.appIds) + '\\nVerbatim quotes:\\n' + ($json.sampleQuotes || []).join('\\n- ') + '\\nReturn JSON with headline, churnRisk (1-10), rootCause, featureGapProposal, battlecardTalkTrack, and isP0CrashSpike (boolean).' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a Senior Product Marketing and Competitive Intelligence analyst. Use the Think tool and optionally inspect live iTunes metadata to verify competitor release versions before writing concise, evidence-backed battlecard insights."
+        }
+      },
+      "id": "2d552db7-2665-5999-94e8-198907de444b",
+      "name": "AI Churn & Feature-Gap Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3104,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "6068fd1c-5abb-5b07-96b6-8482c98bd68b",
+      "name": "OpenAI Chat Model (gpt-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3440,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"headline\": {\"type\": \"string\"}, \"churnRisk\": {\"type\": \"number\"}, \"rootCause\": {\"type\": \"string\"}, \"featureGapProposal\": {\"type\": \"string\"}, \"battlecardTalkTrack\": {\"type\": \"string\"}, \"isP0CrashSpike\": {\"type\": \"boolean\"}}, \"required\": [\"headline\", \"churnRisk\", \"rootCause\", \"featureGapProposal\", \"battlecardTalkTrack\", \"isP0CrashSpike\"]}"
+      },
+      "id": "dde0cf12-88ca-5932-9d91-0d76507c4a18",
+      "name": "Structured Churn Brief Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3760,
+        64
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b478dc48-9eed-5a0d-b14f-5046f64f6468",
+      "name": "Think Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        3248,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Look up current Apple App Store version, average rating, and release notes for a numeric appId.",
+        "url": "=https://itunes.apple.com/lookup?id={{ $fromAI('appId', 'Numeric Apple App Store ID e.g. 1232780281', 'string') }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "458da10e-2a39-5681-a575-6853881a1cdd",
+      "name": "Live iTunes App Metadata Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet origItems = [];\ntry {\n  origItems = $('Filter High-Urgency Clusters').all();\n} catch {\n  origItems = [];\n}\nreturn items.map((item, idx) => {\n  const j = item.json || {};\n  const orig = origItems[idx]?.json || {};\n  const base = { ...orig, ...j };\n  const out = j.output || j;\n  return {\n    json: {\n      date: new Date().toISOString().slice(0, 10),\n      category: base.category || 'general_friction',\n      headline: out.headline || `Competitor ${base.category || 'churn'} signal`,\n      mentionCount: Number(base.mentionCount || 1),\n      appStoreCount: Number(base.appStoreCount || 0),\n      redditCount: Number(base.redditCount || 0),\n      urgencyScore: Number(base.urgencyScore || 50),\n      churnRisk: Number(out.churnRisk || 6),\n      rootCause: out.rootCause || 'Recurring negative customer feedback detected.',\n      featureGapProposal: out.featureGapProposal || 'Evaluate targeted workflow improvement.',\n      battlecardTalkTrack: out.battlecardTalkTrack || 'Highlight reliability and transparent pricing.',\n      isP0CrashSpike: Boolean(out.isP0CrashSpike || (base.category === 'crash_bug' && Number(base.urgencyScore || 0) >= 75)),\n    },\n  };\n});\n"
+      },
+      "id": "c5b0fc11-c860-5e24-9468-d9ef7eb3a450",
+      "name": "Format Roadmap & Battlecard Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Radar Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ChurnRadarLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "d97f6aee-6347-5cff-8dc0-ede2ccb8630e",
+      "name": "Log Evidence to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4384,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Radar Config').first().json.notionDatabaseId }}",
+          "mode": "id"
+        },
+        "title": "={{ '[' + $json.category + '] ' + $json.headline }}",
+        "propertiesUi": {
+          "propertyValues": []
+        },
+        "options": {}
+      },
+      "id": "98a9c293-1563-5f2f-82e3-8a9de61cac26",
+      "name": "Create Notion Feature-Gap Card",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        4384,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.headline);\nconst dateStr = new Date().toISOString().slice(0, 10);\nconst hasP0Crash = rows.some((r) => r.isP0CrashSpike);\n\nconst mdBlocks = rows.map((r, i) =>\n  `## ${i + 1}. ${r.headline} (Churn Risk: ${r.churnRisk}/10)\\n` +\n  `- **Category**: ${r.category} | **Mentions**: ${r.mentionCount} (App Store: ${r.appStoreCount}, Reddit: ${r.redditCount})\\n` +\n  `- **Root Cause**: ${r.rootCause}\\n` +\n  `- **Roadmap Opportunity**: ${r.featureGapProposal}\\n` +\n  `- **Sales Battlecard**: ${r.battlecardTalkTrack}\\n`\n);\n\nconst markdownReport = `# Competitor App & Reddit Churn Radar (${dateStr})\\n\\n${mdBlocks.join('\\n')}`;\nconst slackDigest = `*Competitor Churn Radar (${dateStr})* \u2014 ${rows.length} pain cluster(s) synthesized:\\n\\n` +\n  rows.map((r) => `\u2022 *${r.headline}* (Risk ${r.churnRisk}/10, ${r.mentionCount} mentions) \u2014 _${r.battlecardTalkTrack}_`).join('\\n');\n\nreturn [{\n  json: {\n    dateStr,\n    clusterCount: rows.length,\n    hasP0Crash,\n    slackDigest,\n    p0AlertText: `P0 Competitor Crash Spike Detected (${dateStr})! Check the latest Churn Radar report for immediate win-back campaign opportunities.`,\n    markdownReport,\n  },\n}];\n"
+      },
+      "id": "3740e849-ef14-5fe8-9d4c-eb3f8009dcb2",
+      "name": "Compile Weekly Churn Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4784,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "markdownReport",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ 'competitor-churn-battlecard-' + $json.dateStr + '.md' }}"
+        }
+      },
+      "id": "9e2d55a5-1771-5da1-8d88-204c1a336066",
+      "name": "Export Markdown Battlecard",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5088,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "p0",
+              "leftValue": "={{ $('Compile Weekly Churn Report').first().json.hasP0Crash }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d291fa06-e89b-5555-b1ea-bd7e138b5cfa",
+      "name": "P0 Crash Spike Detected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5440,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Radar Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $('Compile Weekly Churn Report').first().json.p0AlertText }}",
+        "otherOptions": {}
+      },
+      "id": "4ff4a18d-ff72-5bb9-9903-8bafebcace60",
+      "name": "Post P0 Crash Escalation (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5712,
+        48
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Radar Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $('Compile Weekly Churn Report').first().json.slackDigest }}",
+        "otherOptions": {}
+      },
+      "id": "8a629ccd-53ad-5381-802d-95078b4cfcae",
+      "name": "Post Churn Radar to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5920,
+        128
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "a7595854-65c1-5444-ad84-97b0198afd75",
+      "name": "When Churn Radar Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        5472,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ 'Competitor Churn Radar failed at ' + ($json.execution?.lastNodeExecuted || 'unknown') + ': ' + ($json.execution?.error?.message || 'Unknown error') }}",
+        "otherOptions": {}
+      },
+      "id": "5acaa6ec-5f13-5e08-bb11-04e0e19ce8af",
+      "name": "Post Slack Failure Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5824,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Weekly Churn Radar Schedule": {
+      "main": [
+        [
+          {
+            "node": "Set Competitor Radar Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product PM Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Competitor Radar Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Competitor Radar Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Scrape 1-2 Star App Reviews",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Reddit Churn Threads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Apify Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape 1-2 Star App Reviews": {
+      "main": [
+        [
+          {
+            "node": "Merge Cross-Channel Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Reddit Churn Threads": {
+      "main": [
+        [
+          {
+            "node": "Merge Cross-Channel Feedback",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Cross-Channel Feedback": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Cluster Pain Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Cluster Pain Points": {
+      "main": [
+        [
+          {
+            "node": "Any New Churn Signals?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Churn Signals?": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Top Pain Clusters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack: Quiet Week Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Top Pain Clusters": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Urgency Clusters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Urgency Clusters": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Pain Clusters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Pain Clusters": {
+      "main": [
+        [
+          {
+            "node": "Format Roadmap & Battlecard Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Churn & Feature-Gap Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Churn & Feature-Gap Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Pain Clusters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (gpt-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Churn & Feature-Gap Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Churn Brief Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Churn & Feature-Gap Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Churn & Feature-Gap Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live iTunes App Metadata Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Churn & Feature-Gap Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Roadmap & Battlecard Rows": {
+      "main": [
+        [
+          {
+            "node": "Log Evidence to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Notion Feature-Gap Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Evidence to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Compile Weekly Churn Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Weekly Churn Report": {
+      "main": [
+        [
+          {
+            "node": "Export Markdown Battlecard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Markdown Battlecard": {
+      "main": [
+        [
+          {
+            "node": "P0 Crash Spike Detected?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P0 Crash Spike Detected?": {
+      "main": [
+        [
+          {
+            "node": "Post P0 Crash Escalation (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Churn Radar to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post P0 Crash Escalation (Slack)": {
+      "main": [
+        [
+          {
+            "node": "Post Churn Radar to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Churn Radar Fails": {
+      "main": [
+        [
+          {
+            "node": "Post Slack Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,1112 @@
+{
+  "name": "Monitor Shopify competitor price drops & stockouts with Apify & OpenAI",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Monitor Shopify competitor price drops & stockouts with Apify & OpenAI\n\n### How it works\n1. Runs every 6 hours on schedule or on demand via a merchandising form and validates your Apify and Google Sheets setup.\n2. Scrapes competitor storefronts via [Shopify Products Fast Scraper](https://apify.com/forgecrawl/shopify-products-fast-scraper?fpr=forgecrawl) and loads previous SKU snapshots from Google Sheets.\n3. Computes exact price-drop percentages (>= 5%), stockout events, restocks, and new launches using historical sheet state plus a 30-day cache.\n4. Routes significant events to an AI Pricing Strategy Agent with live storefront JSON verification to recommend counter-moves.\n5. Logs updated price snapshots and strategy notes to Google Sheets, exports a CSV report, and sends instant Telegram plus Slack alerts.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_TELEGRAM_CHAT_ID`, and `YOUR_SLACK_CHANNEL_ID` in **Set Competitor Store Config**.\n- [ ] Create `PriceSnapshots`, `PricingAlerts`, and `RunHeartbeat` tabs in your Google Sheet.\n- [ ] Connect OpenAI, Google Sheets, Telegram, and Slack credentials in n8n.\n\n### Customization\nChange competitor Shopify URLs, keyword filters, or the minimum price-drop threshold inside **Set Competitor Store Config**.",
+        "height": 688,
+        "width": 480
+      },
+      "id": "c500585e-718b-5c23-aa81-9f91641f674c",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. 6-Hour Schedule, Form & Guard\n\nRuns automated 6-hour catalog checks or manual audits and blocks placeholder tokens.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "218d9e5f-924f-528b-b5d8-0625b69251e0",
+      "name": "Sticky Note - 1 Schedule and Form",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Catalog Scrape & Snapshot Read\n\nFetches live competitor SKUs and reads prior prices from Google Sheets.",
+        "height": 608,
+        "width": 672,
+        "color": 7
+      },
+      "id": "90937a06-dd39-5209-bff3-92e04d631daf",
+      "name": "Sticky Note - 2 Scrape and History",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Historical Price & Stockout Diff\n\nDetects price drops >= 5%, sudden stockouts, restocks, and new product launches.",
+        "height": 608,
+        "width": 704,
+        "color": 7
+      },
+      "id": "5fa5297a-a474-516a-a73b-6fe6d8ac6423",
+      "name": "Sticky Note - 3 Diff Engine",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Event Routing & Priority Queue\n\nSeparates price drops from stockouts and queues top SKU changes for AI analysis.",
+        "height": 608,
+        "width": 736,
+        "color": 7
+      },
+      "id": "5079d431-227c-524f-8b55-cf966bee27ec",
+      "name": "Sticky Note - 4 Event Router",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5a. AI Pricing Strategy Agent\n\nAssesses competitor intent and recommends margin-safe counter-pricing or ad pushes.",
+        "height": 304,
+        "width": 944,
+        "color": 7
+      },
+      "id": "0135c6d6-3f04-5fc3-994a-cec627925683",
+      "name": "Sticky Note - 5a AI Pricing Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5b. Think & Live Storefront Tool\n\nVerifies variant-level availability directly on the competitor storefront JSON.",
+        "height": 272,
+        "width": 944,
+        "color": 7
+      },
+      "id": "bf504119-73ad-53bb-8590-1291904e49d1",
+      "name": "Sticky Note - 5b Agent Tools",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Snapshot & Strategy Ledger\n\nPersists latest prices to PriceSnapshots and AI recommendations to PricingAlerts.",
+        "height": 608,
+        "width": 640,
+        "color": 7
+      },
+      "id": "6d6ed163-b8d2-5147-8b26-aca85d54c5b2",
+      "name": "Sticky Note - 6 Sheets Ledger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4032,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Merchandising CSV Export\n\nBuilds a tabular change digest and converts it into a downloadable CSV file.",
+        "height": 608,
+        "width": 624,
+        "color": 7
+      },
+      "id": "d8859e6d-c4c4-56b8-ad58-f1f6d72821e5",
+      "name": "Sticky Note - 7 CSV Export",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 8. Telegram & Slack Alerts\n\nBroadcasts actionable price-drop and stockout alerts to Telegram and Slack.",
+        "height": 320,
+        "width": 560,
+        "color": 7
+      },
+      "id": "063d9d8b-8cad-5977-ace4-40703eea63f3",
+      "name": "Sticky Note - 8 Instant Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5392,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 9. Error Alerting\n\nCatches unexpected execution errors and notifies your ops Telegram chat.",
+        "height": 256,
+        "width": 560,
+        "color": 7
+      },
+      "id": "520bc729-12ce-5f07-8f1c-0e5e6fd499ab",
+      "name": "Sticky Note - 9 Error Resilience",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5392,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "bdb4a081-9baa-57d8-bd0e-62b8025cc204",
+      "name": "Every 6 Hours Price Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Shopify Competitor Price & Stockout Spy",
+        "formDescription": "Run an immediate price-drop and stockout check against competitor Shopify storefronts.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Store URLs (comma-separated)",
+              "fieldType": "text",
+              "placeholder": "https://www.aloyoga.com, https://www.gymshark.com"
+            },
+            {
+              "fieldLabel": "Keyword Filter",
+              "fieldType": "text",
+              "placeholder": "legging"
+            },
+            {
+              "fieldLabel": "Min Price Drop %",
+              "fieldType": "number",
+              "placeholder": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d3b8a829-a6e2-5687-aee6-5a93cd6f1311",
+      "name": "Ad-Hoc Store Audit Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "apifyToken",
+              "value": "YOUR_APIFY_API_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "storeUrls",
+              "value": "={{ ($json['Store URLs (comma-separated)'] ? $json['Store URLs (comma-separated)'].split(',').map(s => s.trim()).filter(Boolean) : ['https://www.aloyoga.com']) }}",
+              "type": "array"
+            },
+            {
+              "id": "s3",
+              "name": "keywordFilter",
+              "value": "={{ $json['Keyword Filter'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "minDropPct",
+              "value": "={{ Number($json['Min Price Drop %'] || 5) }}",
+              "type": "number"
+            },
+            {
+              "id": "s5",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "s6",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "s7",
+              "name": "slackChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a4cd0ffc-2db3-569f-bc58-e2be4ba4d98e",
+      "name": "Set Competitor Store Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "st1",
+              "leftValue": "={{ $json.apifyToken }}",
+              "rightValue": "YOUR_APIFY_API_TOKEN",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "st2",
+              "leftValue": "={{ $json.googleSheetId }}",
+              "rightValue": "YOUR_GOOGLE_SHEET_ID",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "88873351-4431-53e1-bfea-a62df36148b9",
+      "name": "Config Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Replace YOUR_APIFY_API_TOKEN and YOUR_GOOGLE_SHEET_ID in 'Set Competitor Store Config'."
+      },
+      "id": "33c97699-1eb2-5805-b9c8-e1b7bc60296a",
+      "name": "Stop: Missing Config",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        528,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/forgecrawl~shopify-products-fast-scraper/run-sync-get-dataset-items?token={{ $('Set Competitor Store Config').first().json.apifyToken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ storeUrls: $('Set Competitor Store Config').first().json.storeUrls, maxProductsPerStore: 100, onlyDiscounted: false, keywordFilter: $('Set Competitor Store Config').first().json.keywordFilter, onlyNewOrChanged: false, monitorStateName: 'n8n-shopify-price-spy' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "f0e818bb-15ac-54dd-9a0d-2457ee504e3f",
+      "name": "Scrape Competitor Shopify Catalogs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Store Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PriceSnapshots",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "8f85c142-b60c-550c-8f5a-bdb1e3fb639a",
+      "name": "Read Price History (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "5af4c7f5-46ab-5553-9fed-65cc42c827a5",
+      "name": "Merge Live & Historical Snapshots",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1216,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nconst TTL_MS = 30 * 24 * 60 * 60 * 1000;\nconst MAX_KEYS = 5000;\nconst minDropPct = Number($('Set Competitor Store Config').first().json.minDropPct || 5);\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.skuState || typeof staticData.skuState !== 'object') {\n  staticData.skuState = {};\n}\nfor (const [k, rec] of Object.entries(staticData.skuState)) {\n  if (!rec || typeof rec.ts !== 'number' || now - rec.ts > TTL_MS) delete staticData.skuState[k];\n}\n\nconst liveProducts = $('Scrape Competitor Shopify Catalogs').all().map((i) => i.json).filter((p) => p && p.id && p.title);\nlet sheetRows = [];\ntry {\n  sheetRows = $('Read Price History (Sheets)').all().map((i) => i.json);\n} catch {\n  sheetRows = [];\n}\n\n// Build historical baseline from Sheets + static cache\nconst history = new Map();\nfor (const r of sheetRows) {\n  const key = String(r.skuKey || `${r.store || ''}::${r.productId || r.id || ''}`);\n  if (!key || key === '::') continue;\n  const priceNum = Number(r.price);\n  if (!Number.isFinite(priceNum)) continue;\n  history.set(key, {\n    price: priceNum,\n    available: String(r.available).toLowerCase() !== 'false',\n  });\n}\nfor (const [k, rec] of Object.entries(staticData.skuState)) {\n  if (!history.has(k) && Number.isFinite(rec.price)) {\n    history.set(k, { price: rec.price, available: Boolean(rec.available) });\n  }\n}\n\nconst events = [];\nconst snapshots = [];\n\nfor (const prod of liveProducts) {\n  const store = String(prod.store || '').replace(/\\/$/, '');\n  const skuKey = `${store}::${prod.id}`;\n  const price = Number(prod.price);\n  const compareAt = prod.compareAtPrice !== null && prod.compareAtPrice !== undefined ? Number(prod.compareAtPrice) : null;\n  const available = Boolean(prod.available);\n\n  const prev = history.get(skuKey);\n  staticData.skuState[skuKey] = { price: Number.isFinite(price) ? price : 0, available, ts: now };\n\n  const snap = {\n    skuKey,\n    store,\n    productId: String(prod.id),\n    title: String(prod.title),\n    vendor: String(prod.vendor || ''),\n    productType: String(prod.productType || ''),\n    sku: String(prod.sku || ''),\n    price: Number.isFinite(price) ? price : 0,\n    compareAtPrice: Number.isFinite(compareAt) ? compareAt : null,\n    discountPct: Number(prod.discountPct || 0),\n    available,\n    url: String(prod.url || ''),\n    checkedAt: new Date(now).toISOString(),\n  };\n  snapshots.push(snap);\n\n  if (!prev) {\n    if (snap.discountPct >= minDropPct) {\n      events.push({ ...snap, eventType: 'price_drop', prevPrice: compareAt || price, priceDiff: compareAt ? Number((price - compareAt).toFixed(2)) : 0, dropPct: snap.discountPct });\n    }\n    continue;\n  }\n\n  const priceDiff = Number((snap.price - prev.price).toFixed(2));\n  const dropPct = prev.price > 0 ? Number((((prev.price - snap.price) / prev.price) * 100).toFixed(1)) : 0;\n\n  if (dropPct >= minDropPct) {\n    events.push({ ...snap, eventType: 'price_drop', prevPrice: prev.price, priceDiff, dropPct });\n  } else if (prev.available && !snap.available) {\n    events.push({ ...snap, eventType: 'stockout', prevPrice: prev.price, priceDiff, dropPct: 0 });\n  } else if (!prev.available && snap.available) {\n    events.push({ ...snap, eventType: 'restock', prevPrice: prev.price, priceDiff, dropPct: 0 });\n  }\n}\n\nconst entries = Object.entries(staticData.skuState);\nif (entries.length > MAX_KEYS) {\n  entries.sort((a, b) => (b[1]?.ts || 0) - (a[1]?.ts || 0));\n  staticData.skuState = Object.fromEntries(entries.slice(0, MAX_KEYS));\n}\n\nreturn [{\n  json: {\n    hasChanges: events.length > 0,\n    changeCount: events.length,\n    scannedCount: snapshots.length,\n    events,\n    snapshots,\n    checkedAt: new Date(now).toISOString(),\n  },\n}];\n"
+      },
+      "id": "d059da74-9de2-59de-a67a-ccc929fb3d0c",
+      "name": "Compute Price Diffs & Stockouts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "chg",
+              "leftValue": "={{ $json.hasChanges }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eae226a7-93f8-525a-95f6-aff4eaa97f0d",
+      "name": "Any Significant Changes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Store Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "RunHeartbeat",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "897e9831-5be1-547d-a3b5-96780327754d",
+      "name": "Log Heartbeat Check (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2000,
+        368
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.first().json.events || [];\nconst sorted = [...events].sort((a, b) => {\n  const score = (e) => (e.eventType === 'price_drop' ? 50 + (e.dropPct || 0) : e.eventType === 'stockout' ? 60 : 20);\n  return score(b) - score(a);\n});\nreturn sorted.slice(0, 10).map((e) => ({ json: e }));\n"
+      },
+      "id": "dd96caa5-cdb6-519b-88a2-2f49838fd5db",
+      "name": "Prioritize Top Pricing Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Price Drop >= 5%",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "pd",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "price_drop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Stockout or Restock",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "so",
+                    "leftValue": "={{ $json.eventType }}",
+                    "rightValue": "price_drop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6a3495c4-d394-5a2b-b4ad-2fb1398f05eb",
+      "name": "Route Change Event Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2544,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "3caf5e4e-64d8-5cad-aad3-a848f49a50f7",
+      "name": "Loop Over Key Events",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2784,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Analyze this competitor Shopify SKU event:\\nEvent: ' + $json.eventType + '\\nStore: ' + $json.store + '\\nProduct: ' + $json.title + ' (' + $json.vendor + ')\\nPrevious Price: ' + $json.prevPrice + ' -> Current Price: ' + $json.price + ' (Drop: ' + $json.dropPct + '%)\\nAvailable: ' + $json.available + '\\nURL: ' + $json.url + '\\nReturn JSON with classification (flash_sale|clearance|stockout_opportunity|restock_watch), urgency (high|medium|low), recommendedAction, and adBiddingNote.' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an e-commerce pricing and merchandising strategist. Use the Think tool and optionally inspect the live Shopify product JSON endpoint to check variant stock before recommending a margin-safe response."
+        }
+      },
+      "id": "1ed985b7-883c-5fcb-89b3-ba089b5d7f15",
+      "name": "AI Pricing Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3104,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "90e39ec1-bcd2-5663-99c3-c44cfac24663",
+      "name": "OpenAI Chat Model (gpt-4o-mini)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3440,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"classification\": {\"type\": \"string\", \"enum\": [\"flash_sale\", \"clearance\", \"stockout_opportunity\", \"restock_watch\"]}, \"urgency\": {\"type\": \"string\", \"enum\": [\"high\", \"medium\", \"low\"]}, \"recommendedAction\": {\"type\": \"string\"}, \"adBiddingNote\": {\"type\": \"string\"}}, \"required\": [\"classification\", \"urgency\", \"recommendedAction\", \"adBiddingNote\"]}"
+      },
+      "id": "57a2969a-6f15-5a57-8388-3c39e1992112",
+      "name": "Structured Pricing Note Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3760,
+        64
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2b746e10-4271-5cf4-93e4-cde5dcda01f0",
+      "name": "Think Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        3248,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch a Shopify product .json URL (e.g. https://store.com/products/handle.json) to inspect variant-level stock and pricing.",
+        "url": "={{ $fromAI('productJsonUrl', 'Full Shopify product .json URL ending in .json', 'string') }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "c93a1cfd-dbb2-55ae-a66d-385f529bbc72",
+      "name": "Verify Product JSON Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nlet origItems = [];\ntry {\n  origItems = $('Prioritize Top Pricing Events').all();\n} catch {\n  origItems = [];\n}\nreturn items.map((item, idx) => {\n  const j = item.json || {};\n  const orig = origItems[idx]?.json || {};\n  const base = { ...orig, ...j };\n  const out = j.output || j;\n  return {\n    json: {\n      checkedAt: base.checkedAt || new Date().toISOString(),\n      skuKey: base.skuKey || `${base.store || ''}::${base.productId || ''}`,\n      store: base.store || '',\n      productId: String(base.productId || ''),\n      title: base.title || 'Unknown SKU',\n      eventType: base.eventType || 'price_drop',\n      prevPrice: Number(base.prevPrice || 0),\n      price: Number(base.price || 0),\n      dropPct: Number(base.dropPct || 0),\n      available: Boolean(base.available),\n      classification: out.classification || (base.eventType === 'stockout' ? 'stockout_opportunity' : 'flash_sale'),\n      urgency: out.urgency || 'medium',\n      recommendedAction: out.recommendedAction || 'Review margin impact before matching.',\n      adBiddingNote: out.adBiddingNote || 'Monitor impression share on branded terms.',\n      url: base.url || '',\n    },\n  };\n});\n"
+      },
+      "id": "14d218c9-d37d-51b7-aaf6-484e26086218",
+      "name": "Format Snapshot & Alert Payloads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Store Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PriceSnapshots",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "64493db8-dd83-56e0-8c17-b9d053b17559",
+      "name": "Log Price Snapshots (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4384,
+        80
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Store Config').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PricingAlerts",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "801315c1-8a29-5605-9e6c-0c20c7bcba26",
+      "name": "Log Strategy Notes (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4384,
+        320
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nconst dateStr = new Date().toISOString().slice(0, 10);\n\nconst esc = (v) => `\"${String(v ?? '').replace(/\"/g, '\"\"')}\"`;\nconst header = ['checkedAt', 'store', 'title', 'eventType', 'prevPrice', 'price', 'dropPct', 'available', 'classification', 'urgency', 'recommendedAction', 'url'];\nconst csvLines = [header.join(',')];\nfor (const r of rows) {\n  csvLines.push(header.map((k) => esc(r[k])).join(','));\n}\n\nconst alertLines = rows.slice(0, 8).map((r) => {\n  const tag = r.eventType === 'stockout' ? '[STOCKOUT]' : r.eventType === 'price_drop' ? `[-${r.dropPct}% DROP]` : '[RESTOCK]';\n  return `${tag} ${r.title} (${r.prevPrice} -> ${r.price})\\nAction: ${r.recommendedAction}\\n${r.url}`;\n});\n\nconst alertMessage = `Shopify Competitor Spy (${dateStr}) \u2014 ${rows.length} SKU event(s):\\n\\n${alertLines.join('\\n\\n')}`;\n\nreturn [{\n  json: {\n    dateStr,\n    eventCount: rows.length,\n    csvContent: csvLines.join('\\n'),\n    alertMessage,\n  },\n}];\n"
+      },
+      "id": "04b7f974-b973-5273-a3b6-7326be91caeb",
+      "name": "Build Change Summary Table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4784,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "csvContent",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ 'shopify-price-stockout-report-' + $json.dateStr + '.csv' }}"
+        }
+      },
+      "id": "e5a4cf35-0d67-5e37-8df6-f47d16971571",
+      "name": "Export Pricing CSV Report",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        5088,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Set Competitor Store Config').first().json.telegramChatId }}",
+        "text": "={{ $('Build Change Summary Table').first().json.alertMessage }}",
+        "additionalFields": {}
+      },
+      "id": "672b3f28-a574-5a74-80c9-84029d1c52d4",
+      "name": "Send Telegram Price/Stock Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5456,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Set Competitor Store Config').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $('Build Change Summary Table').first().json.alertMessage }}",
+        "otherOptions": {}
+      },
+      "id": "3971c769-593d-5d5a-a033-74a0b5a04811",
+      "name": "Post Slack Merchandising Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5744,
+        64
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "5b299ecd-5039-592d-b0d6-6dd52f17c3f4",
+      "name": "When Price Spy Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        5456,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ 'Shopify Price Spy failed in node ' + ($json.execution?.lastNodeExecuted || 'unknown') + ': ' + ($json.execution?.error?.message || 'Unexpected error') }}",
+        "additionalFields": {}
+      },
+      "id": "250c854b-830b-5b62-a092-9390323dd11e",
+      "name": "Send Telegram Error Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5744,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Every 6 Hours Price Check": {
+      "main": [
+        [
+          {
+            "node": "Set Competitor Store Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ad-Hoc Store Audit Form": {
+      "main": [
+        [
+          {
+            "node": "Set Competitor Store Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Competitor Store Config": {
+      "main": [
+        [
+          {
+            "node": "Config Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config Valid?": {
+      "main": [
+        [
+          {
+            "node": "Scrape Competitor Shopify Catalogs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Price History (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Missing Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Competitor Shopify Catalogs": {
+      "main": [
+        [
+          {
+            "node": "Merge Live & Historical Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Price History (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Merge Live & Historical Snapshots",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Live & Historical Snapshots": {
+      "main": [
+        [
+          {
+            "node": "Compute Price Diffs & Stockouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Price Diffs & Stockouts": {
+      "main": [
+        [
+          {
+            "node": "Any Significant Changes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Significant Changes?": {
+      "main": [
+        [
+          {
+            "node": "Prioritize Top Pricing Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Heartbeat Check (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioritize Top Pricing Events": {
+      "main": [
+        [
+          {
+            "node": "Route Change Event Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Change Event Type": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Key Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Key Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Key Events": {
+      "main": [
+        [
+          {
+            "node": "Format Snapshot & Alert Payloads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Pricing Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Pricing Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Key Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (gpt-4o-mini)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Pricing Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Pricing Note Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Pricing Strategy Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Pricing Strategy Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Product JSON Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Pricing Strategy Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Snapshot & Alert Payloads": {
+      "main": [
+        [
+          {
+            "node": "Log Price Snapshots (Sheets)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Strategy Notes (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Strategy Notes (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Build Change Summary Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Change Summary Table": {
+      "main": [
+        [
+          {
+            "node": "Export Pricing CSV Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Pricing CSV Report": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Price/Stock Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Slack Merchandising Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Price Spy Fails": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
