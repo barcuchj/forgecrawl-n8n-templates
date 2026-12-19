@@ -490,7 +490,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ category: \"eigentumswohnung\", region: \"wien\", maxItems: 20 }) }}",
+        "jsonBody": "={{ JSON.stringify({ startUrls: [\"https://www.willhaben.at/iad/immobilien/eigentumswohnung/eigentumswohnung-angebote\", \"https://www.willhaben.at/iad/immobilien/mietwohnungen/wien\"], maxItems: 30, compactOutput: true }) }}",
         "options": {
           "timeout": 120000
         }
@@ -580,7 +580,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ transaction: \"sell\", propertyType: \"flat\", city: \"warszawa\", maxItems: 20 }) }}",
+        "jsonBody": "={{ JSON.stringify({ searchUrls: [\"https://www.otodom.pl/pl/wyniki/sprzedaz/mieszkanie/mazowieckie/warszawa\", \"https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/mazowieckie/warszawa\"], maxItems: 30, compactOutput: true }) }}",
         "options": {
           "timeout": 120000
         }
