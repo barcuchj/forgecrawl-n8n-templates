@@ -1,12 +1,73 @@
 # n8n Creator Portal — Submission Queue Ready (ForgeCrawl Labs)
 
-All 3 templates below have been offline-validated (`validate_n8n_template.py`: **100% PASS**, 0 overlaps, 0 secrets, 0 hardcoded credentials, 0 `NoOp` nodes) and every `Code` node has been unit-tested in Node.js against real Actor output schemas.
-
-> **Reminder (`creators.n8n.io` slot rule):** Submit **one fresh template at a time** via *Share new template* (never resubmit into stale `IMPLEMENT CHANGES` cards or use *Upload new version* on already-published templates).
+> **Hard Quality Gate (`validate_n8n_template.py`):** Every template submitted to `creators.n8n.io` MUST pass `[PASS:PORTAL-READY]` (`>= 36` functional nodes, `>= 10` gray `color: 7` sections, dual intake, `Stop and Error` config guard, persistent read-before-write DB, multi-branch routing, batched AI Agent + `Think` + live `$fromAI` HTTP tool + Structured Output Parser, `Convert to File` deliverable, `Execute Workflow` + `sendAndWait` HITL approval subflow, and `Error Trigger` resilience).
+> **Slot & Fresh-Submission Rule:** Submit **one fresh template at a time** via *Share new template* (NEVER resubmit into stale `IMPLEMENT CHANGES` cards like `25674`, `24500`, `24433`, and NEVER use *Upload new version* on published templates like `25045` or `25485`).
 
 ---
 
-## Template 1: B2B Hiring-Intent Lead Pipeline
+## READY TO SUBMIT NOW — Flagship Template: DevSecOps CVE, OpenAPI, GitHub & TLS Security Triage Agent (HITL)
+
+- **Status:** `[PASS:PORTAL-READY]` (all 6 JS Code nodes unit-tested, 0 overlaps, 0 secrets, 0 hardcoded credentials, 0 `NoOp`)
+- **Workflow JSON:** `workflows/devsecops-cve-openapi-github-triage-agent.json`
+- **Node Count:** **46 functional nodes + 16 sticky notes** (1 yellow overview + 15 gray sections) — well above the approved 43–44 node benchmark (`25045`, `25485`)
+- **Distinct Stack (Anti-Clone):** CI/CD Webhook + Weekly Schedule + **Notion Security Register** (persistent read-before-write SLA tracking) + **4 Parallel ForgeCrawl Apify Actors** + **Slack `sendAndWait` HITL Approval** + **GitHub Security Issues**
+- **ForgeCrawl Actors Used:**
+  - [`forgecrawl/pkg-cve-auditor`](https://apify.com/forgecrawl/pkg-cve-auditor?fpr=forgecrawl)
+  - [`forgecrawl/openapi-endpoint-auditor`](https://apify.com/forgecrawl/openapi-endpoint-auditor?fpr=forgecrawl)
+  - [`forgecrawl/github-repo-intel`](https://apify.com/forgecrawl/github-repo-intel?fpr=forgecrawl)
+  - [`forgecrawl/domain-intel-profiler`](https://apify.com/forgecrawl/domain-intel-profiler?fpr=forgecrawl)
+- **Creator Portal Title (Submit as FRESH template via *Share new template*):** `Triage CVEs, OpenAPI & TLS risks with Apify, Notion, OpenAI & Slack HITL`
+- **Categories:** `SecOps`, `IT Ops`, `AI`
+- **Short Description (<= 160 chars):**
+  `Audit OSV.dev CVEs, OpenAPI auth, GitHub health & TLS in parallel, track Notion SLAs, triage with an AI Agent, export HTML dossiers & require Slack HITL for GitHub Issues.`
+
+### Long Description (Copy-Paste to `creators.n8n.io`)
+
+```markdown
+## Quick overview
+
+Automate continuous DevSecOps vulnerability triage across your dependencies, REST APIs, open-source repositories, and production domains—with Notion SLA tracking and a mandatory Slack human-in-the-loop (HITL) approval gate before creating emergency GitHub Security Issues.
+
+Unlike basic linear scanners, this 46-node production workflow combines four parallel security intelligence feeds, diffs findings against your live Notion Security Register to detect SLA breaches, investigates high-risk items using an AI Security Triage Agent with live OSV.dev and GitHub Security Advisory lookup tools, compiles a white-label HTML security dossier, and pauses critical escalations in Slack for Security Lead sign-off.
+
+## How it works
+
+1. **Dual intake & config validation guard**: Runs weekly every Monday at 08:00 or on demand via a CI/CD POST webhook (`/devsecops-security-audit`) that immediately returns an HTTP `202 Accepted` response. An `IF` + `Stop and Error` guard halts execution early if placeholder tokens have not been configured.
+2. **Persistent Notion Security Register baseline**: Reads open findings from your Notion database before launching scans so the risk engine tracks finding age in days and escalates SLA-breached items (`openAgeDays >= slaDays`).
+3. **Parallel 4-source security recon via Apify**: Executes four HTTP-first ForgeCrawl Actors in parallel:
+   - [Package CVE Auditor](https://apify.com/forgecrawl/pkg-cve-auditor?fpr=forgecrawl) (OSV.dev multi-ecosystem CVEs across npm, PyPI, Go, Maven, Cargo, NuGet)
+   - [OpenAPI Endpoint Auditor](https://apify.com/forgecrawl/openapi-endpoint-auditor?fpr=forgecrawl) (unauthenticated mutating routes and deprecated endpoints)
+   - [GitHub Repo Intel](https://apify.com/forgecrawl/github-repo-intel?fpr=forgecrawl) (archived, stale, or high license-risk upstream dependencies)
+   - [Domain Intel Profiler](https://apify.com/forgecrawl/domain-intel-profiler?fpr=forgecrawl) (TLS certificate expiry, missing security headers, and `security.txt`)
+4. **Composite risk scoring, 30-day deduplication & 3-way routing**: Merges all four feeds, computes a 0–100 risk score with SLA-breach boosts, deduplicates with a 30-day TTL static cache, and routes outcomes via a `Switch` node: `Medium` findings log to Notion backlog, `Clean` runs log a Notion heartbeat plus Slack confirmation, and `Critical/High` findings enter AI triage.
+5. **Batched AI Security Triage Agent with live advisory tools**: Iterates through high-risk findings using an n8n AI Agent (`gpt-4o-mini`) equipped with a `Think` tool, a live **OSV.dev Advisory HTTP tool**, a live **GitHub Global Security Advisories HTTP tool**, and a Structured Output Parser to produce exact patch commands, SLA hours, and developer-ready GitHub issue bodies.
+6. **Notion write-back, executive HTML dossier & Slack HITL escalation**: Persists triaged findings to Notion, builds a dark-mode downloadable HTML security dossier (`Convert to File`), posts a Slack digest, and triggers an `Execute Workflow` HITL subflow (`Slack sendAndWait`) for critical findings—creating a GitHub Security Issue if approved or logging a Risk Acceptance audit trail in Notion and Slack if dismissed. A dedicated `Error Trigger` reports any pipeline failures directly to Slack.
+
+## Setup
+
+1. Create a Notion database (`Security Register`) with properties: `Target` (Title), `Severity` (Select), `Score` (Number), and `Status` (Select).
+2. Open **Set Security Policy & Targets** and replace `YOUR_APIFY_API_TOKEN`, `YOUR_NOTION_DATABASE_ID`, `YOUR_GITHUB_ORG`, `YOUR_GITHUB_REPO`, and `YOUR_SLACK_CHANNEL_ID`.
+3. Connect your OpenAI, Notion, Slack, and GitHub credentials in n8n.
+4. Trigger a test run via **Execute workflow** or POST custom targets (`packages`, `specUrls`, `repos`, `domains`) to **CI/CD Pipeline Webhook**.
+
+## Requirements
+
+- [Apify account](https://apify.com?fpr=forgecrawl) with API token
+- OpenAI API key (`gpt-4o-mini` or compatible chat model)
+- Notion, Slack, and GitHub credentials connected in n8n
+
+## Customization
+
+- Adjust `slaDays` (default `7`) in **Set Security Policy & Targets** to match your internal vulnerability remediation SLA.
+- Pass dynamic SBOM packages, staging OpenAPI URLs, or release repos directly from GitHub Actions into **CI/CD Pipeline Webhook**.
+- Swap the Slack approval channel or customize GitHub Issue labels (`security`, `devsecops`, `hitl-approved`) to integrate with your engineering triage board.
+```
+
+---
+
+> **HOLD — UPGRADE REQUIRED BEFORE SUBMISSION:** The 3 templates below (`31`, `29`, and `28` nodes) were authored before the strict `>= 36` nodes + HITL portal gate was added to `validate_n8n_template.py`. Do **NOT** submit them to `creators.n8n.io` until each is upgraded to `>= 38` functional nodes with a HITL approval subflow and passes `[PASS:PORTAL-READY]`.
+
+## Template 1 (HOLD — 31 nodes, needs HITL upgrade): B2B Hiring-Intent Lead Pipeline
 
 - **Workflow JSON:** `workflows/b2b-hiring-intent-eu-lead-pipeline.json`
 - **Node Count:** 31 functional nodes + 11 sticky notes (1 yellow overview + 10 gray sections)
