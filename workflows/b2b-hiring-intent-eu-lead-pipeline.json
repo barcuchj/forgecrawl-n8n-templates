@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Qualify B2B hiring-intent leads with Apify, OpenAI & Slack\n\n### How it works\n1. Triggers weekdays on schedule or on demand via an SDR form and verifies your Apify and Sheets configuration.\n2. Scrapes newly posted roles across Greenhouse, Lever, and Ashby using [ATS Jobs Scraper](https://apify.com/forgecrawl/ats-jobs-scraper?fpr=forgecrawl) and deduplicates companies against 30-day memory plus Google Sheets.\n3. Enriches hiring companies with EU Impressum contacts, VAT/ICO IDs, and tech stack via [EU Contact & Impressum Enricher](https://apify.com/forgecrawl/eu-contact-impressum-enricher?fpr=forgecrawl).\n4. Validates every extracted email for syntax, DNS MX records, and disposable domains using [Bulk Email MX Validator](https://apify.com/forgecrawl/bulk-email-mx-validator?fpr=forgecrawl).\n5. Runs an AI ICP Qualification Agent to score fit (0-100), draft tailored outreach openers, log leads to Google Sheets, and send Slack plus Gmail digests.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_SLACK_CHANNEL_ID`, and `YOUR_SALES_EMAIL` in **Set Pipeline Config**.\n- [ ] Create `SeenAccounts`, `QualifiedLeads`, and `NurtureQueue` tabs in your Google Sheet.\n- [ ] Connect OpenAI, Google Sheets, Slack, and Gmail credentials in n8n.\n\n### Customization\nEdit target ATS boards, hiring keywords, and minimum ICP score threshold inside **Set Pipeline Config**.",
+        "content": "## B2B hiring-intent EU lead pipeline with Gmail HITL\n\n### How it works\n1. Triggers every weekday or on demand via an SDR Form, validates required tokens, and scrapes Greenhouse, Lever, and Ashby job boards via Apify.\n2. Compares active hiring companies against Google Sheets history and a 30-day cache to isolate net-new hiring accounts.\n3. Enriches each domain with EU Impressum contacts and tech stacks, then validates all extracted emails in bulk via live DNS MX checks.\n4. Loops verified accounts through an AI ICP Qualification Agent equipped with Think and a live Homepage HTTP tool to score fit and draft openers.\n5. Routes Tier-A accounts to Google Sheets, exports an HTML sales brief, posts Slack/Gmail digests, and triggers a Gmail human-in-the-loop approval subflow before creating personalized Gmail drafts.\n\n### Setup steps\n- [ ] Create a Google Sheet with `SeenAccounts`, `QualifiedLeads`, `NurtureQueue`, and `OutreachDecisions` tabs.\n- [ ] Replace placeholder tokens and IDs in **Set Pipeline Config**.\n- [ ] Connect OpenAI, Google Sheets, Slack, and Gmail credentials in n8n.\n- [ ] Run a test via **On-Demand Account Scan Form** to verify enrichment and Gmail HITL approval.\n\n### Customization\nAdjust `boards`, `keyword`, and `minIcpScore` in **Set Pipeline Config** to match your target ICP.",
         "height": 688,
         "width": 480
       },
@@ -765,7 +765,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const leads = $input.all().map((i) => i.json).filter((l) => l && l.company);\nconst dateStr = new Date().toISOString().slice(0, 10);\n\nconst lines = leads.map((l, idx) =>\n  `${idx + 1}. *${l.company}* (${l.domain}) \u2014 ICP *${l.icpScore}/100* | ${l.openRoleCount} open roles\\n` +\n  `   \u2022 Contact: ${l.primaryEmail || 'N/A'} | Tech: ${l.techStack || 'N/A'}\\n` +\n  `   \u2022 Signal: ${l.buyingSignalSummary}\\n` +\n  `   \u2022 Opener: _${l.personalizedOpener}_`\n);\n\nconst slackText = leads.length > 0\n  ? `*B2B Hiring-Intent Digest (${dateStr})* \u2014 ${leads.length} Tier-A account(s) qualified:\\n\\n${lines.join('\\n\\n')}`\n  : `B2B Hiring-Intent Digest (${dateStr}): 0 Tier-A accounts qualified in this run.`;\n\nconst htmlRows = leads.map((l) =>\n  `<tr><td>${l.company}</td><td>${l.domain}</td><td>${l.icpScore}</td><td>${l.openRoleCount}</td><td>${l.primaryEmail}</td><td>${l.techStack}</td><td>${l.personalizedOpener}</td></tr>`\n).join('');\n\nconst htmlReport = `<!doctype html><html><head><meta charset=\"utf-8\"><title>B2B Hiring-Intent Digest ${dateStr}</title></head>` +\n  `<body><h1>B2B Hiring-Intent Qualified Accounts (${dateStr})</h1>` +\n  `<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\"><thead><tr><th>Company</th><th>Domain</th><th>ICP</th><th>Open Roles</th><th>Verified Email</th><th>Tech Stack</th><th>Draft Opener</th></tr></thead>` +\n  `<tbody>${htmlRows}</tbody></table></body></html>`;\n\nreturn [{\n  json: {\n    dateStr,\n    qualifiedCount: leads.length,\n    slackText,\n    emailSubject: `B2B Hiring-Intent Digest (${dateStr}): ${leads.length} Tier-A Lead(s)`,\n    htmlReport,\n  },\n}];\n"
+        "jsCode": "const leads = $input.all().map((i) => i.json).filter((l) => l && l.company);\nconst dateStr = new Date().toISOString().slice(0, 10);\n\nconst lines = leads.map((l, idx) =>\n  `${idx + 1}. *${l.company}* (${l.domain}) — ICP *${l.icpScore}/100* | ${l.openRoleCount} open roles\\n` +\n  `   • Contact: ${l.primaryEmail || 'N/A'} | Tech: ${l.techStack || 'N/A'}\\n` +\n  `   • Signal: ${l.buyingSignalSummary}\\n` +\n  `   • Opener: _${l.personalizedOpener}_`\n);\n\nconst slackText = leads.length > 0\n  ? `*B2B Hiring-Intent Digest (${dateStr})* — ${leads.length} Tier-A account(s) qualified:\\n\\n${lines.join('\\n\\n')}`\n  : `B2B Hiring-Intent Digest (${dateStr}): 0 Tier-A accounts qualified in this run.`;\n\nconst htmlRows = leads.map((l) =>\n  `<tr><td>${l.company}</td><td>${l.domain}</td><td>${l.icpScore}</td><td>${l.openRoleCount}</td><td>${l.primaryEmail}</td><td>${l.techStack}</td><td>${l.personalizedOpener}</td></tr>`\n).join('');\n\nconst htmlReport = `<!doctype html><html><head><meta charset=\"utf-8\"><title>B2B Hiring-Intent Digest ${dateStr}</title></head>` +\n  `<body><h1>B2B Hiring-Intent Qualified Accounts (${dateStr})</h1>` +\n  `<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\"><thead><tr><th>Company</th><th>Domain</th><th>ICP</th><th>Open Roles</th><th>Verified Email</th><th>Tech Stack</th><th>Draft Opener</th></tr></thead>` +\n  `<tbody>${htmlRows}</tbody></table></body></html>`;\n\nreturn [{\n  json: {\n    dateStr,\n    qualifiedCount: leads.length,\n    slackText,\n    emailSubject: `B2B Hiring-Intent Digest (${dateStr}): ${leads.length} Tier-A Lead(s)`,\n    htmlReport,\n  },\n}];\n"
       },
       "id": "a3c0fc5e-f2c6-545d-9ed8-13568181d05c",
       "name": "Build Sales Outreach Digest",
@@ -862,6 +862,319 @@
       "position": [
         5888,
         384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 10. Tier-A HITL dispatch\n\nFilters high-ICP accounts with verified direct emails and dispatches each lead to the SDR approval subflow.",
+        "height": 416,
+        "width": 736,
+        "color": 7
+      },
+      "id": "0db8fb0d-b180-4db2-93ab-c95cc5e7aea8",
+      "name": "Sticky Note - 10 HITL Dispatch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11. Gmail HITL approval gate\n\nPauses outbound drafting via Gmail send-and-wait until a sales lead approves or defers the personalized opener.",
+        "height": 416,
+        "width": 736,
+        "color": 7
+      },
+      "id": "1da8de88-fc50-4814-a218-5b902d32d343",
+      "name": "Sticky Note - 11 Gmail HITL Approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 12. Approved Gmail draft & CRM log\n\nCreates a ready-to-send Gmail draft for approved Tier-A leads and records approval in Google Sheets.",
+        "height": 416,
+        "width": 640,
+        "color": 7
+      },
+      "id": "d1731de2-3777-4869-9dc0-ddb4427729f1",
+      "name": "Sticky Note - 12 Approved Draft & CRM",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 13. Deferred lead audit trail\n\nLogs declined accounts to the OutreachDecisions tab and posts a brief deferral note to Slack.",
+        "height": 416,
+        "width": 640,
+        "color": 7
+      },
+      "id": "17291ea8-58af-4b13-9919-69b47a5154e2",
+      "name": "Sticky Note - 13 Deferred Lead Audit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "h1",
+              "leftValue": "={{ Number($json.icpScore || 0) }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "af482195-1fdc-42c6-8b79-46f2c7efd12b",
+      "name": "Filter Tier-A Ready for HITL",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format verified Tier-A account payload for Gmail HITL outreach approval\nconst lead = $input.first().json || {};\nconst cfg = $('Set Pipeline Config').first().json || {};\nconst email = String(lead.bestEmail || lead.email || '').trim();\nconst company = String(lead.company || lead.domain || 'Unknown Account');\nconst score = Number(lead.icpScore ?? lead.score ?? 80);\nconst opener = String(lead.outreachOpener || lead.personalizedOpener || 'Noticed your team is actively hiring engineers.');\n\nreturn [{\n  json: {\n    ...lead,\n    company,\n    recipientEmail: email,\n    salesApproverEmail: String(cfg.salesEmail || 'YOUR_SALES_EMAIL'),\n    sheetId: String(cfg.googleSheetId || 'YOUR_GOOGLE_SHEET_ID'),\n    slackChannelId: String(cfg.slackChannelId || 'YOUR_SLACK_CHANNEL_ID'),\n    draftSubject: `Quick idea for ${company}'s hiring ramp`,\n    draftBody: `Hi there,\\n\\n${opener}\\n\\nHappy to share a 2-minute benchmark if useful.\\n\\nBest,\\nSales Team`,\n    approvalPrompt: `Approve Tier-A Gmail draft for ${company} (ICP ${score}/100, contact: ${email || 'unverified'})?\\n\\nProposed opener:\\n${opener}`,\n  },\n}];\n"
+      },
+      "id": "2544a327-cf14-498a-8142-9f979ad9be1c",
+      "name": "Prepare Outreach Approval Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "15dd8fbd-06fb-4c31-b114-afe8a39a8cc0",
+      "name": "Trigger SDR HITL Approval",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c44b8779-badf-4694-a353-fa16f65cfade",
+      "name": "HITL Outreach Approval Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $json.salesApproverEmail || 'YOUR_SALES_EMAIL' }}",
+        "subject": "=Approve Tier-A Outreach Draft: {{ $json.company }}",
+        "message": "={{ $json.approvalPrompt }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Create Gmail Draft",
+            "disapproveLabel": "Defer Lead"
+          }
+        },
+        "options": {}
+      },
+      "id": "94608740-3be6-4784-9cd3-53d652f0fb74",
+      "name": "Gmail: Approve Tier-A Outreach?",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1072,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.data?.approved ?? $json.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a2879144-2977-4240-b5a7-eeec4aa75236",
+      "name": "Sales Lead Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $('HITL Outreach Approval Trigger').first().json.draftSubject }}",
+        "message": "={{ $('HITL Outreach Approval Trigger').first().json.draftBody }}",
+        "options": {
+          "sendTo": "={{ $('HITL Outreach Approval Trigger').first().json.recipientEmail }}"
+        }
+      },
+      "id": "13f1fb18-3fd3-4456-9ef1-f5c539ce2f2d",
+      "name": "Create Personalized Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1632,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Outreach Approval Trigger').first().json.sheetId || 'YOUR_GOOGLE_SHEET_ID' }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "OutreachDecisions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $('HITL Outreach Approval Trigger').first().json.company }}",
+            "email": "={{ $('HITL Outreach Approval Trigger').first().json.recipientEmail }}",
+            "decision": "APPROVED_DRAFT_CREATED",
+            "decidedAt": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "e477005f-7f78-4238-a476-d10f01c9f5d0",
+      "name": "Log Approved Outreach (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Outreach Approval Trigger').first().json.sheetId || 'YOUR_GOOGLE_SHEET_ID' }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "OutreachDecisions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $('HITL Outreach Approval Trigger').first().json.company }}",
+            "email": "={{ $('HITL Outreach Approval Trigger').first().json.recipientEmail }}",
+            "decision": "DEFERRED",
+            "decidedAt": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "f1a571ae-a18c-4145-927e-83c40875f6ce",
+      "name": "Log Deferred Lead (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2320,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Outreach Approval Trigger').first().json.slackChannelId || 'YOUR_SLACK_CHANNEL_ID' }}"
+        },
+        "text": "=:pause_button: *Tier-A Lead Deferred* — `{{ $('HITL Outreach Approval Trigger').first().json.company }}` logged to OutreachDecisions.",
+        "otherOptions": {}
+      },
+      "id": "ee93182d-96de-4fbd-97e1-d4fb332d6af9",
+      "name": "Notify Slack: Lead Deferred",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2608,
+        768
       ],
       "onError": "continueRegularOutput"
     }
@@ -1133,6 +1446,11 @@
             "node": "Build Sales Outreach Digest",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Filter Tier-A Ready for HITL",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1169,6 +1487,90 @@
         [
           {
             "node": "Alert Slack on Pipeline Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Tier-A Ready for HITL": {
+      "main": [
+        [
+          {
+            "node": "Prepare Outreach Approval Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Outreach Approval Brief": {
+      "main": [
+        [
+          {
+            "node": "Trigger SDR HITL Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HITL Outreach Approval Trigger": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Approve Tier-A Outreach?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Approve Tier-A Outreach?": {
+      "main": [
+        [
+          {
+            "node": "Sales Lead Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales Lead Approved?": {
+      "main": [
+        [
+          {
+            "node": "Create Personalized Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Deferred Lead (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Personalized Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Log Approved Outreach (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Deferred Lead (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Notify Slack: Lead Deferred",
             "type": "main",
             "index": 0
           }

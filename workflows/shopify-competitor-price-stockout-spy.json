@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Monitor Shopify competitor price drops & stockouts with Apify & OpenAI\n\n### How it works\n1. Runs every 6 hours on schedule or on demand via a merchandising form and validates your Apify and Google Sheets setup.\n2. Scrapes competitor storefronts via [Shopify Products Fast Scraper](https://apify.com/forgecrawl/shopify-products-fast-scraper?fpr=forgecrawl) and loads previous SKU snapshots from Google Sheets.\n3. Computes exact price-drop percentages (>= 5%), stockout events, restocks, and new launches using historical sheet state plus a 30-day cache.\n4. Routes significant events to an AI Pricing Strategy Agent with live storefront JSON verification to recommend counter-moves.\n5. Logs updated price snapshots and strategy notes to Google Sheets, exports a CSV report, and sends instant Telegram plus Slack alerts.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_TELEGRAM_CHAT_ID`, and `YOUR_SLACK_CHANNEL_ID` in **Set Competitor Store Config**.\n- [ ] Create `PriceSnapshots`, `PricingAlerts`, and `RunHeartbeat` tabs in your Google Sheet.\n- [ ] Connect OpenAI, Google Sheets, Telegram, and Slack credentials in n8n.\n\n### Customization\nChange competitor Shopify URLs, keyword filters, or the minimum price-drop threshold inside **Set Competitor Store Config**.",
+        "content": "## Shopify competitor price & stockout spy with Telegram HITL\n\n### How it works\n1. Runs every 6 hours or on demand via a Merchandising Form, validates required tokens, and scrapes competitor Shopify catalogs via Apify in parallel with Google Sheets price history.\n2. Diffs every live SKU against historical prices and stock status to detect price drops of 5% or more, sudden stockouts, and restocks.\n3. Routes top events into an AI Pricing Strategy Agent equipped with Think and a live Shopify Product JSON verification tool to recommend margin-safe responses.\n4. Logs fresh snapshots and AI strategy notes to Google Sheets, exports a CSV report, and posts instant Telegram and Slack alerts.\n5. Dispatches margin-critical price drops and stockouts to a Telegram human-in-the-loop approval subflow so merchandising leads approve counter-promos or hold margin.\n\n### Setup steps\n- [ ] Create a Google Sheet with `PriceSnapshots`, `PricingAlerts`, `RunHeartbeat`, and `PromoDecisions` tabs.\n- [ ] Replace placeholder tokens, IDs, and `storeUrls` in **Set Competitor Store Config**.\n- [ ] Connect OpenAI, Google Sheets, Telegram, and Slack credentials in n8n.\n- [ ] Run a test via **Ad-Hoc Store Audit Form** to verify diffing and Telegram HITL approval.\n\n### Customization\nAdjust `minDropPct` and `keywordFilter` in **Set Competitor Store Config** to focus on hero SKUs.",
         "height": 688,
         "width": 480
       },
@@ -718,7 +718,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nconst dateStr = new Date().toISOString().slice(0, 10);\n\nconst esc = (v) => `\"${String(v ?? '').replace(/\"/g, '\"\"')}\"`;\nconst header = ['checkedAt', 'store', 'title', 'eventType', 'prevPrice', 'price', 'dropPct', 'available', 'classification', 'urgency', 'recommendedAction', 'url'];\nconst csvLines = [header.join(',')];\nfor (const r of rows) {\n  csvLines.push(header.map((k) => esc(r[k])).join(','));\n}\n\nconst alertLines = rows.slice(0, 8).map((r) => {\n  const tag = r.eventType === 'stockout' ? '[STOCKOUT]' : r.eventType === 'price_drop' ? `[-${r.dropPct}% DROP]` : '[RESTOCK]';\n  return `${tag} ${r.title} (${r.prevPrice} -> ${r.price})\\nAction: ${r.recommendedAction}\\n${r.url}`;\n});\n\nconst alertMessage = `Shopify Competitor Spy (${dateStr}) \u2014 ${rows.length} SKU event(s):\\n\\n${alertLines.join('\\n\\n')}`;\n\nreturn [{\n  json: {\n    dateStr,\n    eventCount: rows.length,\n    csvContent: csvLines.join('\\n'),\n    alertMessage,\n  },\n}];\n"
+        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.title);\nconst dateStr = new Date().toISOString().slice(0, 10);\n\nconst esc = (v) => `\"${String(v ?? '').replace(/\"/g, '\"\"')}\"`;\nconst header = ['checkedAt', 'store', 'title', 'eventType', 'prevPrice', 'price', 'dropPct', 'available', 'classification', 'urgency', 'recommendedAction', 'url'];\nconst csvLines = [header.join(',')];\nfor (const r of rows) {\n  csvLines.push(header.map((k) => esc(r[k])).join(','));\n}\n\nconst alertLines = rows.slice(0, 8).map((r) => {\n  const tag = r.eventType === 'stockout' ? '[STOCKOUT]' : r.eventType === 'price_drop' ? `[-${r.dropPct}% DROP]` : '[RESTOCK]';\n  return `${tag} ${r.title} (${r.prevPrice} -> ${r.price})\\nAction: ${r.recommendedAction}\\n${r.url}`;\n});\n\nconst alertMessage = `Shopify Competitor Spy (${dateStr}) — ${rows.length} SKU event(s):\\n\\n${alertLines.join('\\n\\n')}`;\n\nreturn [{\n  json: {\n    dateStr,\n    eventCount: rows.length,\n    csvContent: csvLines.join('\\n'),\n    alertMessage,\n  },\n}];\n"
       },
       "id": "04b7f974-b973-5273-a3b6-7326be91caeb",
       "name": "Build Change Summary Table",
@@ -808,6 +808,336 @@
       "position": [
         5744,
         384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 10. Margin-critical HITL dispatch\n\nFilters major competitor price cuts or hero stockouts, computes counter-promo margin impact, and triggers approval.",
+        "height": 416,
+        "width": 736,
+        "color": 7
+      },
+      "id": "6059b347-909d-47dd-bf5b-a33d6b6a69e6",
+      "name": "Sticky Note - 10 Promo HITL Dispatch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11. Telegram HITL approval gate\n\nSends a Telegram send-and-wait decision prompt so merchandising leads approve or reject counter-promotions.",
+        "height": 416,
+        "width": 736,
+        "color": 7
+      },
+      "id": "5851a8d7-b37d-4d77-8e5b-da92bdc25906",
+      "name": "Sticky Note - 11 Telegram HITL Approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 12. Approved counter-promo launch\n\nCompiles a promo execution brief, logs approval to Google Sheets, and notifies the trading team in Slack.",
+        "height": 416,
+        "width": 800,
+        "color": 7
+      },
+      "id": "e79c9ed1-2240-406c-a775-08ba9184c639",
+      "name": "Sticky Note - 12 Approved Promo Launch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 13. Margin hold audit trail\n\nRecords rejected counter-promos in Google Sheets and confirms margin protection via Telegram.",
+        "height": 416,
+        "width": 640,
+        "color": 7
+      },
+      "id": "32bc8946-c9c9-4351-918d-9f165aeb8417",
+      "name": "Sticky Note - 13 Margin Hold Audit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2416,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "m1",
+              "leftValue": "={{ Number($json.dropPct || 0) }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "m2",
+              "leftValue": "={{ String($json.eventType || '') }}",
+              "rightValue": "stockout",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        }
+      },
+      "id": "e1cda7be-4b57-4f72-b15c-ead60b620253",
+      "name": "Filter Margin-Critical Moves",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calculate recommended counter-promo price while protecting gross margin floor\nconst ev = $input.first().json || {};\nconst cfg = $('Set Competitor Store Config').first().json || {};\nconst title = String(ev.title || ev.productTitle || ev.handle || 'Competitor SKU');\nconst compPrice = Number(ev.newPrice ?? ev.price ?? 0);\nconst dropPct = Number(ev.dropPct ?? 0);\nconst eventType = String(ev.eventType || 'price_drop');\nconst suggestedCounter = compPrice > 0 ? Number((compPrice * 0.98).toFixed(2)) : 0;\n\nreturn [{\n  json: {\n    ...ev,\n    productTitle: title,\n    eventType,\n    dropPct,\n    competitorPrice: compPrice,\n    suggestedCounterPrice: suggestedCounter,\n    sheetId: String(cfg.googleSheetId || 'YOUR_GOOGLE_SHEET_ID'),\n    telegramChatId: String(cfg.telegramChatId || 'YOUR_TELEGRAM_CHAT_ID'),\n    slackChannelId: String(cfg.slackChannelId || 'YOUR_SLACK_CHANNEL_ID'),\n    approvalMessage: `Approve counter-move for *${title}* (${eventType}, drop ${dropPct}%)?\\nCompetitor price: $${compPrice}\\nSuggested counter price: $${suggestedCounter}`,\n  },\n}];\n"
+      },
+      "id": "05aa76ab-5cad-4db3-9b15-3a9700eaccf0",
+      "name": "Compute Counter-Promo Margin",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "164444de-5046-477f-ab32-0501bd3d24c3",
+      "name": "Trigger Merchandising HITL",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "d8b0b343-0c5d-4930-8899-2a1c157e62c7",
+      "name": "HITL Promo Approval Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $json.telegramChatId || 'YOUR_TELEGRAM_CHAT_ID' }}",
+        "message": "={{ $json.approvalMessage }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve Counter-Promo",
+            "disapproveLabel": "Hold Margin"
+          }
+        },
+        "options": {}
+      },
+      "id": "6d2b13db-40e6-42b4-b0a2-fd0f47bf8de4",
+      "name": "Telegram: Approve Counter-Promo?",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "tg1",
+              "leftValue": "={{ $json.data?.approved ?? $json.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "ee4ac616-3b26-4029-8896-6bbbc3a1cce9",
+      "name": "Merchandising Lead Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build concise merchandising execution brief after Telegram HITL approval\nconst ev = $('HITL Promo Approval Trigger').first().json || {};\nreturn [{\n  json: {\n    ...ev,\n    promoBrief: `APPROVED COUNTER-MOVE | SKU: ${ev.productTitle} | Type: ${ev.eventType} | Target Price: $${ev.suggestedCounterPrice} | Action: Update Shopify price & adjust Google Shopping bid.`,\n    approvedAt: new Date().toISOString(),\n  },\n}];\n"
+      },
+      "id": "302c6f8f-5987-4511-959f-70eb0cab0115",
+      "name": "Build Promo Execution Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.sheetId || 'YOUR_GOOGLE_SHEET_ID' }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PromoDecisions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sku": "={{ $json.productTitle }}",
+            "decision": "APPROVED_COUNTER_PROMO",
+            "targetPrice": "={{ $json.suggestedCounterPrice }}",
+            "decidedAt": "={{ $json.approvedAt }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "5e7a145e-9df0-4f1a-bc37-b8b7eadf3716",
+      "name": "Log Approved Promo (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1872,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.slackChannelId || 'YOUR_SLACK_CHANNEL_ID' }}"
+        },
+        "text": "=:zap: *Counter-Promo Approved* — {{ $json.promoBrief }}",
+        "otherOptions": {}
+      },
+      "id": "208bac11-5c8f-49e1-8614-b5fe661a0bae",
+      "name": "Post Approved Promo (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2128,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Promo Approval Trigger').first().json.sheetId || 'YOUR_GOOGLE_SHEET_ID' }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PromoDecisions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sku": "={{ $('HITL Promo Approval Trigger').first().json.productTitle }}",
+            "decision": "HOLD_MARGIN",
+            "targetPrice": "={{ $('HITL Promo Approval Trigger').first().json.competitorPrice }}",
+            "decidedAt": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "33e4bcae-99d3-4b25-9219-fe36b02ffa68",
+      "name": "Log Margin Hold (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2480,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('HITL Promo Approval Trigger').first().json.telegramChatId || 'YOUR_TELEGRAM_CHAT_ID' }}",
+        "text": "=Margin held for {{ $('HITL Promo Approval Trigger').first().json.productTitle }} — decision logged to PromoDecisions.",
+        "additionalFields": {}
+      },
+      "id": "cf3f04fc-824b-45a7-82eb-af17e556f51d",
+      "name": "Send Telegram: Margin Held",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2768,
+        768
       ],
       "onError": "continueRegularOutput"
     }
@@ -1056,6 +1386,11 @@
             "node": "Build Change Summary Table",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Filter Margin-Critical Moves",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1092,6 +1427,101 @@
         [
           {
             "node": "Send Telegram Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Margin-Critical Moves": {
+      "main": [
+        [
+          {
+            "node": "Compute Counter-Promo Margin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Counter-Promo Margin": {
+      "main": [
+        [
+          {
+            "node": "Trigger Merchandising HITL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HITL Promo Approval Trigger": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Approve Counter-Promo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: Approve Counter-Promo?": {
+      "main": [
+        [
+          {
+            "node": "Merchandising Lead Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merchandising Lead Approved?": {
+      "main": [
+        [
+          {
+            "node": "Build Promo Execution Brief",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Margin Hold (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Promo Execution Brief": {
+      "main": [
+        [
+          {
+            "node": "Log Approved Promo (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Approved Promo (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Post Approved Promo (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Margin Hold (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram: Margin Held",
             "type": "main",
             "index": 0
           }

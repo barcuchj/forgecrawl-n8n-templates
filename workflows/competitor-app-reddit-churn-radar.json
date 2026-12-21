@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Track competitor App Store & Reddit churn signals with Apify & OpenAI\n\n### How it works\n1. Runs weekly on schedule or on demand via a product webhook and validates your Apify and Notion settings.\n2. Collects 1-2 star competitor reviews via [App Store Reviews Scraper](https://apify.com/forgecrawl/appstore-reviews-apps-scraper?fpr=forgecrawl) in parallel with churn discussions from [Reddit AI Research Scraper](https://apify.com/forgecrawl/reddit-ai-research-scraper?fpr=forgecrawl).\n3. Deduplicates feedback with a 90-day sliding window, classifies complaints (crashes, billing, missing features, UX), and groups recurring pain clusters.\n4. Uses an AI Churn & Feature-Gap Agent with live iTunes metadata lookup to score churn risk and generate counter-positioning battlecards.\n5. Logs structured evidence to Google Sheets, creates Notion roadmap cards, exports a Markdown battlecard, and posts Slack alerts with P0 crash escalations.\n\n### Setup steps\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_NOTION_DATABASE_ID`, and `YOUR_SLACK_CHANNEL_ID` in **Set Competitor Radar Config**.\n- [ ] Connect OpenAI, Google Sheets, Notion, and Slack credentials in n8n.\n- [ ] Add your competitor Apple App IDs and target subreddits in **Set Competitor Radar Config**.\n\n### Customization\nAdjust the minimum churn urgency score, target country store, or Reddit search query inside **Set Competitor Radar Config**.",
+        "content": "## Competitor App Store & Reddit churn radar with Slack HITL\n\n### How it works\n1. Triggers weekly or via a Product PM POST webhook, validates configuration, and scrapes 1-2 star Apple App Store reviews alongside Reddit complaint threads in parallel via Apify.\n2. Merges both feeds, deduplicates across a 90-day sliding window, classifies pain points, and aggregates high-urgency clusters.\n3. Runs an AI Churn & Feature-Gap Agent equipped with Think and a live iTunes App Metadata HTTP tool to produce root-cause analysis, churn scores, and sales battlecards.\n4. Logs evidence to Google Sheets, creates Notion feature-gap cards, exports a Markdown battlecard file, and posts Slack digests.\n5. Dispatches P0 high-churn proposals to a Slack human-in-the-loop approval subflow so a Product Manager can approve GitHub Issue creation or defer to backlog.\n\n### Setup steps\n- [ ] Create a Google Sheet with a `ChurnRadarLog` tab and a Notion database for feature-gap cards.\n- [ ] Replace placeholder tokens and IDs in **Set Competitor Radar Config**.\n- [ ] Connect OpenAI, Google Sheets, Notion, Slack, and GitHub credentials in n8n.\n- [ ] Trigger a test via **Product PM Webhook Trigger** or **Execute workflow**.\n\n### Customization\nAdjust `appIds`, `subreddits`, and `country` in **Set Competitor Radar Config** to track any competitor set.",
         "height": 688,
         "width": 480
       },
@@ -651,7 +651,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.headline);\nconst dateStr = new Date().toISOString().slice(0, 10);\nconst hasP0Crash = rows.some((r) => r.isP0CrashSpike);\n\nconst mdBlocks = rows.map((r, i) =>\n  `## ${i + 1}. ${r.headline} (Churn Risk: ${r.churnRisk}/10)\\n` +\n  `- **Category**: ${r.category} | **Mentions**: ${r.mentionCount} (App Store: ${r.appStoreCount}, Reddit: ${r.redditCount})\\n` +\n  `- **Root Cause**: ${r.rootCause}\\n` +\n  `- **Roadmap Opportunity**: ${r.featureGapProposal}\\n` +\n  `- **Sales Battlecard**: ${r.battlecardTalkTrack}\\n`\n);\n\nconst markdownReport = `# Competitor App & Reddit Churn Radar (${dateStr})\\n\\n${mdBlocks.join('\\n')}`;\nconst slackDigest = `*Competitor Churn Radar (${dateStr})* \u2014 ${rows.length} pain cluster(s) synthesized:\\n\\n` +\n  rows.map((r) => `\u2022 *${r.headline}* (Risk ${r.churnRisk}/10, ${r.mentionCount} mentions) \u2014 _${r.battlecardTalkTrack}_`).join('\\n');\n\nreturn [{\n  json: {\n    dateStr,\n    clusterCount: rows.length,\n    hasP0Crash,\n    slackDigest,\n    p0AlertText: `P0 Competitor Crash Spike Detected (${dateStr})! Check the latest Churn Radar report for immediate win-back campaign opportunities.`,\n    markdownReport,\n  },\n}];\n"
+        "jsCode": "const rows = $input.all().map((i) => i.json).filter((r) => r && r.headline);\nconst dateStr = new Date().toISOString().slice(0, 10);\nconst hasP0Crash = rows.some((r) => r.isP0CrashSpike);\n\nconst mdBlocks = rows.map((r, i) =>\n  `## ${i + 1}. ${r.headline} (Churn Risk: ${r.churnRisk}/10)\\n` +\n  `- **Category**: ${r.category} | **Mentions**: ${r.mentionCount} (App Store: ${r.appStoreCount}, Reddit: ${r.redditCount})\\n` +\n  `- **Root Cause**: ${r.rootCause}\\n` +\n  `- **Roadmap Opportunity**: ${r.featureGapProposal}\\n` +\n  `- **Sales Battlecard**: ${r.battlecardTalkTrack}\\n`\n);\n\nconst markdownReport = `# Competitor App & Reddit Churn Radar (${dateStr})\\n\\n${mdBlocks.join('\\n')}`;\nconst slackDigest = `*Competitor Churn Radar (${dateStr})* — ${rows.length} pain cluster(s) synthesized:\\n\\n` +\n  rows.map((r) => `• *${r.headline}* (Risk ${r.churnRisk}/10, ${r.mentionCount} mentions) — _${r.battlecardTalkTrack}_`).join('\\n');\n\nreturn [{\n  json: {\n    dateStr,\n    clusterCount: rows.length,\n    hasP0Crash,\n    slackDigest,\n    p0AlertText: `P0 Competitor Crash Spike Detected (${dateStr})! Check the latest Churn Radar report for immediate win-back campaign opportunities.`,\n    markdownReport,\n  },\n}];\n"
       },
       "id": "3740e849-ef14-5fe8-9d4c-eb3f8009dcb2",
       "name": "Compile Weekly Churn Report",
@@ -783,6 +783,334 @@
       "position": [
         5824,
         384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 10. P0 roadmap HITL dispatch\n\nFilters high-churn pain clusters and dispatches roadmap proposals to the Product Manager approval subflow.",
+        "height": 416,
+        "width": 736,
+        "color": 7
+      },
+      "id": "80a149ec-dcd8-4342-91ba-26eaf6b8f1f9",
+      "name": "Sticky Note - 10 Roadmap HITL Dispatch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 11. Slack HITL approval gate\n\nPauses roadmap ticket creation in Slack until a Product Manager approves or defers the feature proposal.",
+        "height": 416,
+        "width": 736,
+        "color": 7
+      },
+      "id": "5c69af35-d9e7-46ed-a838-57b78dfa6ac7",
+      "name": "Sticky Note - 11 Slack HITL Approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 12. Approved GitHub issue & Notion sync\n\nCreates an approved GitHub feature-gap issue, updates Notion status, and notifies the product channel in Slack.",
+        "height": 416,
+        "width": 800,
+        "color": 7
+      },
+      "id": "e234be3f-e931-4818-9ace-0f07971eca14",
+      "name": "Sticky Note - 12 GitHub & Notion Ship",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 13. Backlog deferral audit\n\nLogs deferred proposals to Google Sheets and posts a concise status note to Slack.",
+        "height": 416,
+        "width": 640,
+        "color": 7
+      },
+      "id": "3c84aebd-6804-46a4-b1db-378ccc3f2717",
+      "name": "Sticky Note - 13 Backlog Deferral Log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2416,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ Number($json.churnRisk || $json.urgencyScore || 0) }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "52c5c902-67df-44c8-b7a4-9ee3e8e01167",
+      "name": "Filter P0/High Roadmap Candidates",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Package high-churn AI cluster into a PM HITL approval payload\nconst row = $input.first().json || {};\nconst cfg = $('Set Competitor Radar Config').first().json || {};\nconst cluster = String(row.clusterName || row.category || row.painTheme || 'Competitor Churn Cluster');\nconst risk = Number(row.churnRisk ?? row.urgencyScore ?? 8);\nconst proposal = String(row.roadmapProposal || row.recommendation || 'Ship counter-feature addressing competitor weakness.');\nconst talkTrack = String(row.battlecardTalkTrack || row.salesTalkTrack || 'Highlight our reliability and transparent pricing.');\n\nreturn [{\n  json: {\n    ...row,\n    cluster,\n    churnRisk: risk,\n    githubOwner: String(cfg.githubOwner || 'YOUR_GITHUB_ORG'),\n    githubRepo: String(cfg.githubRepo || 'YOUR_GITHUB_REPO'),\n    notionDatabaseId: String(cfg.notionDatabaseId || 'YOUR_NOTION_DATABASE_ID'),\n    sheetId: String(cfg.googleSheetId || 'YOUR_GOOGLE_SHEET_ID'),\n    slackChannelId: String(cfg.slackChannelId || 'YOUR_SLACK_CHANNEL_ID'),\n    issueTitle: `[Competitor Churn P0] ${cluster} (Risk ${risk}/10)`,\n    issueBody: `## Competitor Churn Signal\\n**Cluster:** ${cluster}\\n**Churn Risk:** ${risk}/10\\n\\n## Proposed Roadmap Action\\n${proposal}\\n\\n## Sales Battlecard\\n${talkTrack}`,\n  },\n}];\n"
+      },
+      "id": "ace9e56f-ffc5-4864-8aaa-99b635d87413",
+      "name": "Format Roadmap Ticket Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "5dabc9ba-fdf1-4abf-b3d9-22d25dbc2905",
+      "name": "Trigger PM HITL Approval",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "e3bbc99e-dfa0-4d2c-8eb5-1ab730ec0b7b",
+      "name": "HITL Roadmap Approval Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.slackChannelId || 'YOUR_SLACK_CHANNEL_ID' }}"
+        },
+        "message": "=:dart: *Approve P0 Competitor Feature-Gap Issue?*\n*Cluster:* {{ $json.cluster }}\n*Churn Risk:* {{ $json.churnRisk }}/10\n*Proposal:* {{ $json.roadmapProposal || $json.issueTitle }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Create GitHub Issue",
+            "disapproveLabel": "Defer to Backlog"
+          }
+        },
+        "options": {}
+      },
+      "id": "481ae41f-3adc-4b08-a6d0-d4a17c195774",
+      "name": "Slack: Approve P0 Roadmap Ticket?",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "pm1",
+              "leftValue": "={{ $json.data?.approved ?? $json.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c059d13a-a385-462c-b06c-5d1b6299a051",
+      "name": "PM Lead Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "create",
+        "owner": "={{ $('HITL Roadmap Approval Trigger').first().json.githubOwner || 'YOUR_GITHUB_ORG' }}",
+        "repository": "={{ $('HITL Roadmap Approval Trigger').first().json.githubRepo || 'YOUR_GITHUB_REPO' }}",
+        "title": "={{ $('HITL Roadmap Approval Trigger').first().json.issueTitle }}",
+        "body": "={{ $('HITL Roadmap Approval Trigger').first().json.issueBody }}",
+        "labels": [
+          "roadmap",
+          "competitor-churn",
+          "pm-approved"
+        ]
+      },
+      "id": "3b9d478d-d851-40d9-bda1-7de58bca5d96",
+      "name": "Create GitHub Feature Issue",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": "={{ $('HITL Roadmap Approval Trigger').first().json.notionDatabaseId || 'YOUR_NOTION_DATABASE_ID' }}",
+        "title": "=APPROVED: {{ $('HITL Roadmap Approval Trigger').first().json.cluster }}",
+        "options": {}
+      },
+      "id": "687a1bff-9369-4756-b3b4-104218061ff0",
+      "name": "Log Approved Ticket (Notion)",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1872,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Roadmap Approval Trigger').first().json.slackChannelId || 'YOUR_SLACK_CHANNEL_ID' }}"
+        },
+        "text": "=:rocket: *Roadmap Issue Created* — `{{ $('HITL Roadmap Approval Trigger').first().json.issueTitle }}` synced to GitHub & Notion.",
+        "otherOptions": {}
+      },
+      "id": "1938bd34-debd-4ac9-b32b-cd8fcdbc6f63",
+      "name": "Post Approved Roadmap (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2128,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Roadmap Approval Trigger').first().json.sheetId || 'YOUR_GOOGLE_SHEET_ID' }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ChurnRadarLog"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cluster": "={{ $('HITL Roadmap Approval Trigger').first().json.cluster }}",
+            "decision": "DEFERRED_BACKLOG",
+            "decidedAt": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "7b324045-ad6f-4dc1-afce-263ed5041085",
+      "name": "Log Backlog Deferral (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2480,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('HITL Roadmap Approval Trigger').first().json.slackChannelId || 'YOUR_SLACK_CHANNEL_ID' }}"
+        },
+        "text": "=:inbox_tray: *Roadmap Proposal Deferred* — `{{ $('HITL Roadmap Approval Trigger').first().json.cluster }}` logged in ChurnRadarLog.",
+        "otherOptions": {}
+      },
+      "id": "af3d42a5-2713-4cf8-a304-065300a037dd",
+      "name": "Post Deferral Note (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2768,
+        768
       ],
       "onError": "continueRegularOutput"
     }
@@ -1084,6 +1412,112 @@
         [
           {
             "node": "Post Slack Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Notion Feature-Gap Card": {
+      "main": [
+        [
+          {
+            "node": "Filter P0/High Roadmap Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter P0/High Roadmap Candidates": {
+      "main": [
+        [
+          {
+            "node": "Format Roadmap Ticket Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Roadmap Ticket Payload": {
+      "main": [
+        [
+          {
+            "node": "Trigger PM HITL Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HITL Roadmap Approval Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack: Approve P0 Roadmap Ticket?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack: Approve P0 Roadmap Ticket?": {
+      "main": [
+        [
+          {
+            "node": "PM Lead Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PM Lead Approved?": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub Feature Issue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Backlog Deferral (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GitHub Feature Issue": {
+      "main": [
+        [
+          {
+            "node": "Log Approved Ticket (Notion)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Approved Ticket (Notion)": {
+      "main": [
+        [
+          {
+            "node": "Post Approved Roadmap (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Backlog Deferral (Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Post Deferral Note (Slack)",
             "type": "main",
             "index": 0
           }

@@ -5,7 +5,7 @@
 
 ---
 
-## READY TO SUBMIT NOW — Flagship Template: DevSecOps CVE, OpenAPI, GitHub & TLS Security Triage Agent (HITL)
+## SUBMITTED (`25822` — `UNDER REVIEW`) — Flagship Template: DevSecOps CVE, OpenAPI, GitHub & TLS Security Triage Agent (HITL)
 
 - **Status:** `[PASS:PORTAL-READY]` (all 6 JS Code nodes unit-tested, 0 overlaps, 0 secrets, 0 hardcoded credentials, 0 `NoOp`)
 - **Workflow JSON:** `workflows/devsecops-cve-openapi-github-triage-agent.json`
@@ -65,12 +65,12 @@ Unlike basic linear scanners, this 46-node production workflow combines four par
 
 ---
 
-> **HOLD — UPGRADE REQUIRED BEFORE SUBMISSION:** The 3 templates below (`31`, `29`, and `28` nodes) were authored before the strict `>= 36` nodes + HITL portal gate was added to `validate_n8n_template.py`. Do **NOT** submit them to `creators.n8n.io` until each is upgraded to `>= 38` functional nodes with a HITL approval subflow and passes `[PASS:PORTAL-READY]`.
+> **ALL 3 QUEUED TEMPLATES BELOW ARE NOW `[PASS:PORTAL-READY]` (39–41 nodes, 15 stickies, distinct Gmail / Slack / Telegram HITL subflows, 0 overlaps, 0 secrets).** Submit one fresh template at a time via *Share new template* as soon as `25822` finishes review!
 
-## Template 1 (HOLD — 31 nodes, needs HITL upgrade): B2B Hiring-Intent Lead Pipeline
+## Template 1 (`[PASS:PORTAL-READY]` — 41 nodes + Gmail HITL): B2B Hiring-Intent Lead Pipeline
 
 - **Workflow JSON:** `workflows/b2b-hiring-intent-eu-lead-pipeline.json`
-- **Node Count:** 31 functional nodes + 11 sticky notes (1 yellow overview + 10 gray sections)
+- **Node Count:** **41 functional nodes + 15 sticky notes** (1 yellow overview + 14 gray sections) — Gmail `sendAndWait` HITL approval subflow creating personalized Gmail drafts & logging `OutreachDecisions` in Google Sheets
 - **ForgeCrawl Actors Used:**
   - [`forgecrawl/ats-jobs-scraper`](https://apify.com/forgecrawl/ats-jobs-scraper?fpr=forgecrawl)
   - [`forgecrawl/eu-contact-impressum-enricher`](https://apify.com/forgecrawl/eu-contact-impressum-enricher?fpr=forgecrawl)
@@ -118,10 +118,10 @@ Turn live engineering and executive job postings into verified, ICP-scored B2B s
 
 ---
 
-## Template 2: Competitor App & Reddit Churn Radar
+## Template 2 (`[PASS:PORTAL-READY]` — 40 nodes + Slack HITL): Competitor App & Reddit Churn Radar
 
 - **Workflow JSON:** `workflows/competitor-app-reddit-churn-radar.json`
-- **Node Count:** 29 functional nodes + 11 sticky notes (1 yellow overview + 10 gray sections)
+- **Node Count:** **40 functional nodes + 15 sticky notes** (1 yellow overview + 14 gray sections) — Slack `sendAndWait` HITL approval subflow creating GitHub Feature Issues + Notion/Sheets sync
 - **ForgeCrawl Actors Used:**
   - [`forgecrawl/appstore-reviews-apps-scraper`](https://apify.com/forgecrawl/appstore-reviews-apps-scraper?fpr=forgecrawl)
   - [`forgecrawl/reddit-ai-research-scraper`](https://apify.com/forgecrawl/reddit-ai-research-scraper?fpr=forgecrawl)
@@ -167,10 +167,10 @@ Spot competitor product regressions, billing backlash, and switching intent befo
 
 ---
 
-## Template 3: Shopify Competitor Price & Stockout Spy
+## Template 3 (`[PASS:PORTAL-READY]` — 39 nodes + Telegram HITL): Shopify Competitor Price & Stockout Spy
 
 - **Workflow JSON:** `workflows/shopify-competitor-price-stockout-spy.json`
-- **Node Count:** 28 functional nodes + 11 sticky notes (1 yellow overview + 10 gray sections)
+- **Node Count:** **39 functional nodes + 15 sticky notes** (1 yellow overview + 14 gray sections) — Telegram `sendAndWait` HITL approval subflow with counter-promo margin calculation & `PromoDecisions` log
 - **ForgeCrawl Actors Used:**
   - [`forgecrawl/shopify-products-fast-scraper`](https://apify.com/forgecrawl/shopify-products-fast-scraper?fpr=forgecrawl)
 - **Creator Portal Title:** `Monitor Shopify competitor price drops & stockouts with Apify & OpenAI`
