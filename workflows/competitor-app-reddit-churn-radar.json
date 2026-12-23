@@ -4,22 +4,22 @@
     {
       "parameters": {
         "content": "## Competitor App Store & Reddit churn radar with Slack HITL\n\n### How it works\n1. Triggers weekly or via a Product PM POST webhook, validates configuration, and scrapes 1-2 star Apple App Store reviews alongside Reddit complaint threads in parallel via Apify.\n2. Merges both feeds, deduplicates across a 90-day sliding window, classifies pain points, and aggregates high-urgency clusters.\n3. Runs an AI Churn & Feature-Gap Agent equipped with Think and a live iTunes App Metadata HTTP tool to produce root-cause analysis, churn scores, and sales battlecards.\n4. Logs evidence to Google Sheets, creates Notion feature-gap cards, exports a Markdown battlecard file, and posts Slack digests.\n5. Dispatches P0 high-churn proposals to a Slack human-in-the-loop approval subflow so a Product Manager can approve GitHub Issue creation or defer to backlog.\n\n### Setup steps\n- [ ] Create a Google Sheet with a `ChurnRadarLog` tab and a Notion database for feature-gap cards.\n- [ ] Replace placeholder tokens and IDs in **Set Competitor Radar Config**.\n- [ ] Connect OpenAI, Google Sheets, Notion, Slack, and GitHub credentials in n8n.\n- [ ] Trigger a test via **Product PM Webhook Trigger** or **Execute workflow**.\n\n### Customization\nAdjust `appIds`, `subreddits`, and `country` in **Set Competitor Radar Config** to track any competitor set.",
-        "height": 688,
-        "width": 480
+        "height": 880,
+        "width": 560
       },
       "id": "2ef73ab5-34a7-503f-b852-d5357946cea3",
       "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -544,
+        -624,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Weekly Schedule, Webhook & Guard\n\nTriggers scheduled or PM-initiated competitor audits and blocks placeholder tokens.",
-        "height": 608,
+        "content": "## 1. Weekly schedule, webhook & config guard\n\nTriggers scheduled or PM-initiated competitor audits and blocks placeholder tokens.",
+        "height": 672,
         "width": 736,
         "color": 7
       },
@@ -34,9 +34,9 @@
     },
     {
       "parameters": {
-        "content": "## 2. Parallel App Store & Reddit Scrape\n\nFetches 1-2 star App Store reviews and Reddit complaint threads simultaneously.",
-        "height": 608,
-        "width": 672,
+        "content": "## 2. Parallel App Store & Reddit scrape\n\nFetches 1-2 star App Store reviews and Reddit complaint threads simultaneously.",
+        "height": 624,
+        "width": 640,
         "color": 7
       },
       "id": "0c706c4c-c390-50a6-bf61-d6477abdf5f6",
@@ -50,8 +50,8 @@
     },
     {
       "parameters": {
-        "content": "## 3. Pain-Point Deduplication & Tagging\n\nDeduplicates reviews and posts over 90 days and classifies churn drivers.",
-        "height": 608,
+        "content": "## 3. Pain-point deduplication & tagging\n\nDeduplicates reviews and posts over 90 days and classifies churn drivers.",
+        "height": 544,
         "width": 704,
         "color": 7
       },
@@ -60,14 +60,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1504,
+        1472,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Pain Cluster Aggregation\n\nGroups cross-channel complaints and isolates high-urgency feature gaps.",
-        "height": 608,
+        "content": "## 4. Pain cluster aggregation\n\nGroups cross-channel complaints and isolates high-urgency feature gaps.",
+        "height": 384,
         "width": 736,
         "color": 7
       },
@@ -76,47 +76,31 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2256,
+        2224,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 5a. AI Churn & Feature-Gap Agent\n\nSynthesizes root causes, churn risk scores, and competitive battlecards.",
-        "height": 304,
-        "width": 944,
+        "content": "## 5. AI churn & feature-gap agent with live tools\n\nSynthesizes root causes, churn risk scores, and competitive battlecards.",
+        "height": 688,
+        "width": 912,
         "color": 7
       },
       "id": "49236319-2c6c-521f-9190-6b945a23b4eb",
-      "name": "Sticky Note - 5a AI Churn Agent",
+      "name": "Sticky Note - 5 AI Churn Agent",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3040,
+        3008,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 5b. Think & Live iTunes Lookup\n\nVerifies current app versions and release cadence before proposing roadmap items.",
-        "height": 272,
-        "width": 944,
-        "color": 7
-      },
-      "id": "446d0c4b-fac5-587d-98b6-2ff7fb0df007",
-      "name": "Sticky Note - 5b Agent Tools",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3040,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 6. Roadmap & Evidence Logging\n\nWrites raw churn clusters to Google Sheets and opens Notion feature-gap cards.",
-        "height": 608,
-        "width": 640,
+        "content": "## 6. Roadmap & evidence logging\n\nWrites raw churn clusters to Google Sheets and opens Notion feature-gap cards.",
+        "height": 624,
+        "width": 560,
         "color": 7
       },
       "id": "e76dd616-5135-5ef8-a988-a14ed2fe61be",
@@ -124,15 +108,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4032,
+        3968,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 7. Weekly Battlecard Compiler\n\nFormats an executive summary and exports a shareable Markdown battlecard.",
-        "height": 608,
-        "width": 624,
+        "content": "## 7. Weekly battlecard compiler\n\nFormats an executive summary and exports a shareable Markdown battlecard.",
+        "height": 384,
+        "width": 560,
         "color": 7
       },
       "id": "0f7cf7a4-4e4f-54d8-b1b0-2deb56e1b26b",
@@ -140,15 +124,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4720,
+        4576,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 8. Slack Digest & Crash Escalation\n\nPosts the weekly radar digest and escalates urgent P0 crash spikes.",
-        "height": 336,
-        "width": 672,
+        "content": "## 8. Slack digest & crash escalation\n\nPosts the weekly radar digest and escalates urgent P0 crash spikes.",
+        "height": 464,
+        "width": 736,
         "color": 7
       },
       "id": "d0a14f3c-2b61-5a4b-b7eb-da7c7c73d623",
@@ -156,24 +140,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5392,
+        5184,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 9. Error Monitoring\n\nCaptures unexpected workflow failures and notifies the product ops channel.",
-        "height": 240,
-        "width": 672,
+        "content": "## 13. Pipeline error monitoring\n\nCaptures unexpected workflow failures and notifies the product ops channel.",
+        "height": 384,
+        "width": 608,
         "color": 7
       },
       "id": "a448f412-b8ff-57bb-8787-631dd8f0274e",
-      "name": "Sticky Note - 9 Error Resilience",
+      "name": "Sticky Note - 13 Error Resilience",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5392,
-        272
+        2976,
+        672
       ]
     },
     {
@@ -192,7 +176,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        48,
+        64,
         80
       ]
     },
@@ -207,7 +191,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        48,
+        64,
         288
       ]
     },
@@ -272,7 +256,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        288,
+        304,
         176
       ]
     },
@@ -304,7 +288,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        528,
+        544,
         176
       ]
     },
@@ -317,7 +301,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        528,
+        544,
         368
       ]
     },
@@ -337,7 +321,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        832,
+        848,
         80
       ],
       "onError": "continueRegularOutput"
@@ -358,7 +342,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        832,
+        848,
         320
       ],
       "onError": "continueRegularOutput"
@@ -372,7 +356,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        1216,
+        1232,
         208
       ]
     },
@@ -385,8 +369,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1552,
-        208
+        1536,
+        80
       ]
     },
     {
@@ -417,8 +401,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1808,
-        208
+        1792,
+        80
       ]
     },
     {
@@ -437,8 +421,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2000,
-        368
+        1984,
+        240
       ],
       "onError": "continueRegularOutput"
     },
@@ -451,8 +435,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2304,
-        176
+        2288,
+        80
       ]
     },
     {
@@ -483,8 +467,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        2544,
-        176
+        2528,
+        80
       ]
     },
     {
@@ -497,8 +481,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        2784,
-        176
+        2768,
+        80
       ]
     },
     {
@@ -515,8 +499,8 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        3104,
-        64
+        3072,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -536,8 +520,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        3440,
-        64
+        3408,
+        80
       ]
     },
     {
@@ -550,8 +534,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        3760,
-        64
+        3728,
+        80
       ]
     },
     {
@@ -561,8 +545,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolThink",
       "typeVersion": 1.1,
       "position": [
-        3248,
-        368
+        3216,
+        384
       ]
     },
     {
@@ -578,8 +562,8 @@
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
       "position": [
-        3600,
-        368
+        3568,
+        384
       ]
     },
     {
@@ -591,7 +575,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4080,
+        4032,
         192
       ]
     },
@@ -619,7 +603,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4384,
+        4336,
         80
       ],
       "onError": "continueRegularOutput"
@@ -644,7 +628,7 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
       "position": [
-        4384,
+        4336,
         320
       ],
       "onError": "continueRegularOutput"
@@ -658,8 +642,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4784,
-        192
+        4640,
+        80
       ]
     },
     {
@@ -676,8 +660,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        5088,
-        192
+        4944,
+        80
       ]
     },
     {
@@ -708,8 +692,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5440,
-        80
+        5248,
+        112
       ]
     },
     {
@@ -728,8 +712,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        5712,
-        48
+        5520,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -749,8 +733,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        5920,
-        128
+        5728,
+        160
       ],
       "onError": "continueRegularOutput"
     },
@@ -761,8 +745,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        5472,
-        384
+        3040,
+        848
       ]
     },
     {
@@ -781,73 +765,73 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        5824,
-        384
+        3392,
+        848
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "content": "## 10. P0 roadmap HITL dispatch\n\nFilters high-churn pain clusters and dispatches roadmap proposals to the Product Manager approval subflow.",
-        "height": 416,
+        "content": "## 9. P0 roadmap HITL dispatch\n\nFilters high-churn pain clusters and dispatches roadmap proposals to the Product Manager approval subflow.",
+        "height": 384,
         "width": 736,
         "color": 7
       },
       "id": "80a149ec-dcd8-4342-91ba-26eaf6b8f1f9",
-      "name": "Sticky Note - 10 Roadmap HITL Dispatch",
+      "name": "Sticky Note - 9 Roadmap HITL Dispatch",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         0,
-        608
+        672
       ]
     },
     {
       "parameters": {
-        "content": "## 11. Slack HITL approval gate\n\nPauses roadmap ticket creation in Slack until a Product Manager approves or defers the feature proposal.",
-        "height": 416,
+        "content": "## 10. Slack HITL approval gate\n\nPauses roadmap ticket creation in Slack until a Product Manager approves or defers the feature proposal.",
+        "height": 384,
         "width": 736,
         "color": 7
       },
       "id": "5c69af35-d9e7-46ed-a838-57b78dfa6ac7",
-      "name": "Sticky Note - 11 Slack HITL Approval",
+      "name": "Sticky Note - 10 Slack HITL Approval",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         784,
-        608
+        672
       ]
     },
     {
       "parameters": {
-        "content": "## 12. Approved GitHub issue & Notion sync\n\nCreates an approved GitHub feature-gap issue, updates Notion status, and notifies the product channel in Slack.",
-        "height": 416,
-        "width": 800,
+        "content": "## 11. Approved GitHub issue & Notion sync\n\nCreates an approved GitHub feature-gap issue, updates Notion status, and notifies the product channel in Slack.",
+        "height": 384,
+        "width": 768,
         "color": 7
       },
       "id": "e234be3f-e931-4818-9ace-0f07971eca14",
-      "name": "Sticky Note - 12 GitHub & Notion Ship",
+      "name": "Sticky Note - 11 GitHub & Notion Ship",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         1568,
-        608
+        672
       ]
     },
     {
       "parameters": {
-        "content": "## 13. Backlog deferral audit\n\nLogs deferred proposals to Google Sheets and posts a concise status note to Slack.",
-        "height": 416,
-        "width": 640,
+        "content": "## 12. Backlog deferral audit\n\nLogs deferred proposals to Google Sheets and posts a concise status note to Slack.",
+        "height": 384,
+        "width": 544,
         "color": 7
       },
       "id": "3c84aebd-6804-46a4-b1db-378ccc3f2717",
-      "name": "Sticky Note - 13 Backlog Deferral Log",
+      "name": "Sticky Note - 12 Backlog Deferral Log",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2416,
-        608
+        2384,
+        672
       ]
     },
     {
@@ -878,8 +862,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        48,
-        768
+        64,
+        848
       ]
     },
     {
@@ -891,8 +875,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        288,
-        768
+        304,
+        848
       ]
     },
     {
@@ -912,8 +896,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        528,
-        768
+        544,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -926,8 +910,8 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        832,
-        768
+        848,
+        848
       ]
     },
     {
@@ -956,8 +940,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1072,
-        768
+        1088,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -989,8 +973,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1312,
-        768
+        1328,
+        848
       ]
     },
     {
@@ -1012,8 +996,8 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1,
       "position": [
-        1616,
-        768
+        1632,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1030,8 +1014,8 @@
       "type": "n8n-nodes-base.notion",
       "typeVersion": 2.2,
       "position": [
-        1872,
-        768
+        1888,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1053,8 +1037,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2128,
-        768
+        2144,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1086,8 +1070,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2480,
-        768
+        2448,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1109,8 +1093,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2768,
-        768
+        2736,
+        848
       ],
       "onError": "continueRegularOutput"
     }

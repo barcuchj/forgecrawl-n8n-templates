@@ -4,22 +4,22 @@
     {
       "parameters": {
         "content": "## Shopify competitor price & stockout spy with Telegram HITL\n\n### How it works\n1. Runs every 6 hours or on demand via a Merchandising Form, validates required tokens, and scrapes competitor Shopify catalogs via Apify in parallel with Google Sheets price history.\n2. Diffs every live SKU against historical prices and stock status to detect price drops of 5% or more, sudden stockouts, and restocks.\n3. Routes top events into an AI Pricing Strategy Agent equipped with Think and a live Shopify Product JSON verification tool to recommend margin-safe responses.\n4. Logs fresh snapshots and AI strategy notes to Google Sheets, exports a CSV report, and posts instant Telegram and Slack alerts.\n5. Dispatches margin-critical price drops and stockouts to a Telegram human-in-the-loop approval subflow so merchandising leads approve counter-promos or hold margin.\n\n### Setup steps\n- [ ] Create a Google Sheet with `PriceSnapshots`, `PricingAlerts`, `RunHeartbeat`, and `PromoDecisions` tabs.\n- [ ] Replace placeholder tokens, IDs, and `storeUrls` in **Set Competitor Store Config**.\n- [ ] Connect OpenAI, Google Sheets, Telegram, and Slack credentials in n8n.\n- [ ] Run a test via **Ad-Hoc Store Audit Form** to verify diffing and Telegram HITL approval.\n\n### Customization\nAdjust `minDropPct` and `keywordFilter` in **Set Competitor Store Config** to focus on hero SKUs.",
-        "height": 688,
-        "width": 480
+        "height": 880,
+        "width": 560
       },
       "id": "c500585e-718b-5c23-aa81-9f91641f674c",
       "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -544,
+        -624,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 1. 6-Hour Schedule, Form & Guard\n\nRuns automated 6-hour catalog checks or manual audits and blocks placeholder tokens.",
-        "height": 608,
+        "content": "## 1. Six-hour schedule, form & config guard\n\nRuns automated 6-hour catalog checks or manual audits and blocks placeholder tokens.",
+        "height": 672,
         "width": 736,
         "color": 7
       },
@@ -34,9 +34,9 @@
     },
     {
       "parameters": {
-        "content": "## 2. Catalog Scrape & Snapshot Read\n\nFetches live competitor SKUs and reads prior prices from Google Sheets.",
-        "height": 608,
-        "width": 672,
+        "content": "## 2. Catalog scrape & snapshot history\n\nFetches live competitor SKUs and reads prior prices from Google Sheets.",
+        "height": 624,
+        "width": 640,
         "color": 7
       },
       "id": "90937a06-dd39-5209-bff3-92e04d631daf",
@@ -50,8 +50,8 @@
     },
     {
       "parameters": {
-        "content": "## 3. Historical Price & Stockout Diff\n\nDetects price drops >= 5%, sudden stockouts, restocks, and new product launches.",
-        "height": 608,
+        "content": "## 3. Historical price & stockout diff\n\nDetects price drops >= 5%, sudden stockouts, restocks, and new product launches.",
+        "height": 544,
         "width": 704,
         "color": 7
       },
@@ -60,14 +60,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1504,
+        1472,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Event Routing & Priority Queue\n\nSeparates price drops from stockouts and queues top SKU changes for AI analysis.",
-        "height": 608,
+        "content": "## 4. Event routing & priority queue\n\nSeparates price drops from stockouts and queues top SKU changes for AI analysis.",
+        "height": 384,
         "width": 736,
         "color": 7
       },
@@ -76,47 +76,31 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2256,
+        2224,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 5a. AI Pricing Strategy Agent\n\nAssesses competitor intent and recommends margin-safe counter-pricing or ad pushes.",
-        "height": 304,
-        "width": 944,
+        "content": "## 5. AI pricing strategy agent with live tools\n\nAssesses competitor intent and recommends margin-safe counter-pricing or ad pushes.",
+        "height": 688,
+        "width": 912,
         "color": 7
       },
       "id": "0135c6d6-3f04-5fc3-994a-cec627925683",
-      "name": "Sticky Note - 5a AI Pricing Agent",
+      "name": "Sticky Note - 5 AI Pricing Agent",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3040,
+        3008,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 5b. Think & Live Storefront Tool\n\nVerifies variant-level availability directly on the competitor storefront JSON.",
-        "height": 272,
-        "width": 944,
-        "color": 7
-      },
-      "id": "bf504119-73ad-53bb-8590-1291904e49d1",
-      "name": "Sticky Note - 5b Agent Tools",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3040,
-        240
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 6. Snapshot & Strategy Ledger\n\nPersists latest prices to PriceSnapshots and AI recommendations to PricingAlerts.",
-        "height": 608,
-        "width": 640,
+        "content": "## 6. Snapshot & strategy ledger\n\nPersists latest prices to PriceSnapshots and AI recommendations to PricingAlerts.",
+        "height": 624,
+        "width": 560,
         "color": 7
       },
       "id": "6d6ed163-b8d2-5147-8b26-aca85d54c5b2",
@@ -124,15 +108,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4032,
+        3968,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 7. Merchandising CSV Export\n\nBuilds a tabular change digest and converts it into a downloadable CSV file.",
-        "height": 608,
-        "width": 624,
+        "content": "## 7. Merchandising CSV export\n\nBuilds a tabular change digest and converts it into a downloadable CSV file.",
+        "height": 384,
+        "width": 560,
         "color": 7
       },
       "id": "d8859e6d-c4c4-56b8-ad58-f1f6d72821e5",
@@ -140,15 +124,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4720,
+        4576,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 8. Telegram & Slack Alerts\n\nBroadcasts actionable price-drop and stockout alerts to Telegram and Slack.",
-        "height": 320,
-        "width": 560,
+        "content": "## 8. Telegram & Slack alerts\n\nBroadcasts actionable price-drop and stockout alerts to Telegram and Slack.",
+        "height": 384,
+        "width": 544,
         "color": 7
       },
       "id": "063d9d8b-8cad-5977-ace4-40703eea63f3",
@@ -156,24 +140,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5392,
+        5184,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 9. Error Alerting\n\nCatches unexpected execution errors and notifies your ops Telegram chat.",
-        "height": 256,
-        "width": 560,
+        "content": "## 13. Pipeline error alerting\n\nCatches unexpected execution errors and notifies your ops Telegram chat.",
+        "height": 384,
+        "width": 544,
         "color": 7
       },
       "id": "520bc729-12ce-5f07-8f1c-0e5e6fd499ab",
-      "name": "Sticky Note - 9 Error Resilience",
+      "name": "Sticky Note - 13 Error Resilience",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5392,
-        256
+        2976,
+        672
       ]
     },
     {
@@ -192,7 +176,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        48,
+        64,
         80
       ]
     },
@@ -226,7 +210,7 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
       "position": [
-        48,
+        64,
         288
       ]
     },
@@ -285,7 +269,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        288,
+        304,
         176
       ]
     },
@@ -326,7 +310,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        528,
+        544,
         176
       ]
     },
@@ -339,7 +323,7 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        528,
+        544,
         368
       ]
     },
@@ -359,7 +343,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        832,
+        848,
         80
       ],
       "onError": "continueRegularOutput"
@@ -384,7 +368,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        832,
+        848,
         320
       ],
       "onError": "continueRegularOutput"
@@ -398,7 +382,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        1216,
+        1232,
         208
       ]
     },
@@ -411,8 +395,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1552,
-        208
+        1536,
+        80
       ]
     },
     {
@@ -443,8 +427,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1808,
-        208
+        1792,
+        80
       ]
     },
     {
@@ -471,8 +455,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2000,
-        368
+        1984,
+        240
       ],
       "onError": "continueRegularOutput"
     },
@@ -485,8 +469,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2304,
-        176
+        2288,
+        80
       ]
     },
     {
@@ -546,8 +530,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2544,
-        176
+        2528,
+        80
       ]
     },
     {
@@ -560,8 +544,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        2784,
-        176
+        2768,
+        80
       ]
     },
     {
@@ -578,8 +562,8 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        3104,
-        64
+        3072,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -599,8 +583,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        3440,
-        64
+        3408,
+        80
       ]
     },
     {
@@ -613,8 +597,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        3760,
-        64
+        3728,
+        80
       ]
     },
     {
@@ -624,8 +608,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolThink",
       "typeVersion": 1.1,
       "position": [
-        3248,
-        368
+        3216,
+        384
       ]
     },
     {
@@ -641,8 +625,8 @@
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
       "position": [
-        3600,
-        368
+        3568,
+        384
       ]
     },
     {
@@ -654,7 +638,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4080,
+        4032,
         192
       ]
     },
@@ -682,7 +666,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4384,
+        4336,
         80
       ],
       "onError": "continueRegularOutput"
@@ -711,7 +695,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4384,
+        4336,
         320
       ],
       "onError": "continueRegularOutput"
@@ -725,8 +709,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4784,
-        192
+        4640,
+        80
       ]
     },
     {
@@ -743,8 +727,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        5088,
-        192
+        4944,
+        80
       ]
     },
     {
@@ -758,8 +742,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        5456,
-        64
+        5248,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -779,8 +763,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        5744,
-        64
+        5536,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -791,8 +775,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        5456,
-        384
+        3040,
+        848
       ]
     },
     {
@@ -806,73 +790,73 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        5744,
-        384
+        3328,
+        848
       ],
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "content": "## 10. Margin-critical HITL dispatch\n\nFilters major competitor price cuts or hero stockouts, computes counter-promo margin impact, and triggers approval.",
-        "height": 416,
+        "content": "## 9. Margin-critical HITL dispatch\n\nFilters major competitor price cuts or hero stockouts, computes counter-promo margin impact, and triggers approval.",
+        "height": 384,
         "width": 736,
         "color": 7
       },
       "id": "6059b347-909d-47dd-bf5b-a33d6b6a69e6",
-      "name": "Sticky Note - 10 Promo HITL Dispatch",
+      "name": "Sticky Note - 9 Promo HITL Dispatch",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         0,
-        608
+        672
       ]
     },
     {
       "parameters": {
-        "content": "## 11. Telegram HITL approval gate\n\nSends a Telegram send-and-wait decision prompt so merchandising leads approve or reject counter-promotions.",
-        "height": 416,
+        "content": "## 10. Telegram HITL approval gate\n\nSends a Telegram send-and-wait decision prompt so merchandising leads approve or reject counter-promotions.",
+        "height": 384,
         "width": 736,
         "color": 7
       },
       "id": "5851a8d7-b37d-4d77-8e5b-da92bdc25906",
-      "name": "Sticky Note - 11 Telegram HITL Approval",
+      "name": "Sticky Note - 10 Telegram HITL Approval",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         784,
-        608
+        672
       ]
     },
     {
       "parameters": {
-        "content": "## 12. Approved counter-promo launch\n\nCompiles a promo execution brief, logs approval to Google Sheets, and notifies the trading team in Slack.",
-        "height": 416,
-        "width": 800,
+        "content": "## 11. Approved counter-promo launch\n\nCompiles a promo execution brief, logs approval to Google Sheets, and notifies the trading team in Slack.",
+        "height": 384,
+        "width": 768,
         "color": 7
       },
       "id": "e79c9ed1-2240-406c-a775-08ba9184c639",
-      "name": "Sticky Note - 12 Approved Promo Launch",
+      "name": "Sticky Note - 11 Approved Promo Launch",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         1568,
-        608
+        672
       ]
     },
     {
       "parameters": {
-        "content": "## 13. Margin hold audit trail\n\nRecords rejected counter-promos in Google Sheets and confirms margin protection via Telegram.",
-        "height": 416,
-        "width": 640,
+        "content": "## 12. Margin hold audit trail\n\nRecords rejected counter-promos in Google Sheets and confirms margin protection via Telegram.",
+        "height": 384,
+        "width": 544,
         "color": 7
       },
       "id": "32bc8946-c9c9-4351-918d-9f165aeb8417",
-      "name": "Sticky Note - 13 Margin Hold Audit",
+      "name": "Sticky Note - 12 Margin Hold Audit",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2416,
-        608
+        2384,
+        672
       ]
     },
     {
@@ -912,8 +896,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        48,
-        768
+        64,
+        848
       ]
     },
     {
@@ -925,8 +909,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        288,
-        768
+        304,
+        848
       ]
     },
     {
@@ -946,8 +930,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        528,
-        768
+        544,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -960,8 +944,8 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        832,
-        768
+        848,
+        848
       ]
     },
     {
@@ -984,8 +968,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1072,
-        768
+        1088,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1017,8 +1001,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1312,
-        768
+        1328,
+        848
       ]
     },
     {
@@ -1030,8 +1014,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1616,
-        768
+        1632,
+        848
       ]
     },
     {
@@ -1063,8 +1047,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1872,
-        768
+        1888,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1086,8 +1070,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2128,
-        768
+        2144,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1120,8 +1104,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2480,
-        768
+        2448,
+        848
       ],
       "onError": "continueRegularOutput"
     },
@@ -1136,8 +1120,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2768,
-        768
+        2736,
+        848
       ],
       "onError": "continueRegularOutput"
     }
