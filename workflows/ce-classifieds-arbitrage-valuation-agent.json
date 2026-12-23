@@ -4,22 +4,22 @@
     {
       "parameters": {
         "content": "## Spot cross-border classifieds arbitrage and scam risks with AI\n\n### How it works\n1. **Dual intake and config check**: Runs every 4 hours or on demand via an n8n Form (`Product Keyword`, `Target Resale EUR`, `Min Discount %`, `Buyer Email`), halting early via `Stop and Error` if placeholders remain.\n2. **Read history and scrape four markets**: Loads prior listing prices from Google Sheets, then scrapes `bazos.cz`, `bazos.sk`, `bazos.at`, and `olx.pl` in parallel via Apify HTTP-first Actors.\n3. **Compute cross-border medians and arbitrage**: Normalizes CZK, PLN, and EUR asking prices, computes the live market median, flags `>= 20%` below-median flips or `>= 10%` price drops, and loops promising listings through an AI Valuation & Scam-Risk Agent.\n4. **Deliver CSV/HTML reports and HITL buyer drafts**: Saves price history to Google Sheets, exports both a CSV shortlist and HTML deal report, posts Telegram alerts, and waits for your Gmail approval before drafting any buyer message.\n\n### Setup steps\n- [ ] Create a Google Sheet with tabs `ListingsHistory`, `MarketMedians`, and `BuyerDecisions`, then select it in the Google Sheets nodes.\n- [ ] Replace `YOUR_APIFY_API_TOKEN`, `YOUR_GOOGLE_SHEET_ID`, `YOUR_BUYER_EMAIL`, and `YOUR_TELEGRAM_CHAT_ID` in **Set Arbitrage Rules**.\n- [ ] Connect your **OpenAI**, **Google Sheets**, **Gmail**, and **Telegram** credentials in n8n.\n- [ ] Select this workflow as its own **Error workflow** in workflow settings, publish it, and submit **On-Demand Product Hunt Form** once to test.\n\n### Customization\nChange `searchQuery`, `minArbitragePct`, `maxBudgetEur`, and `scamRiskThreshold` in **Set Arbitrage Rules** or refine the condition/scam rubric in **Evaluate Deal & Scam Risk (AI Agent)**.",
-        "height": 688,
-        "width": 480
+        "height": 960,
+        "width": 560
       },
       "id": "sticky-note---overview",
       "name": "Sticky Note - Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -528,
+        -624,
         -96
       ]
     },
     {
       "parameters": {
         "content": "## 1. Dual intake & config guard\n\nRuns every 4 hours or via an interactive Form and stops if placeholders remain.",
-        "height": 592,
+        "height": 656,
         "width": 704,
         "color": 7
       },
@@ -28,14 +28,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        16,
+        0,
         -96
       ]
     },
     {
       "parameters": {
         "content": "## 2. Read listing price history\n\nLoads prior asking prices from Google Sheets to detect >=10% drops.",
-        "height": 592,
+        "height": 384,
         "width": 448,
         "color": 7
       },
@@ -44,15 +44,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        768,
+        752,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 3a. Scrape Bazos.cz & Bazos.sk\n\nFetches Czech and Slovak classifieds in parallel using HTTP-first Apify Actors.",
-        "height": 336,
-        "width": 688,
+        "content": "## 3. Scrape Bazos CZ & SK listings\n\nFetches Czech and Slovak classifieds in parallel using HTTP-first Apify Actors.",
+        "height": 384,
+        "width": 512,
         "color": 7
       },
       "id": "sticky-note---3a-scrape-bazos-cz-and-sk",
@@ -60,14 +60,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1264,
+        1248,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 3b. Scrape Bazos.at, OLX.pl & Merge\n\nFetches Austrian and Polish listings and merges all four markets into one stream.",
-        "height": 368,
+        "content": "## 4. Scrape Bazos AT, OLX.pl & merge\n\nFetches Austrian and Polish listings and merges all four markets into one stream.",
+        "height": 384,
         "width": 688,
         "color": 7
       },
@@ -76,14 +76,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1264,
-        288
+        1808,
+        -96
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Cross-border median & spread engine\n\nNormalizes CZK/PLN/EUR prices, computes market medians, and flags arbitrage flips.",
-        "height": 592,
+        "content": "## 5. Cross-border median & spread engine\n\nNormalizes CZK/PLN/EUR prices, computes market medians, and flags arbitrage flips.",
+        "height": 544,
         "width": 688,
         "color": 7
       },
@@ -92,15 +92,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2000,
+        2544,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 5. Route flip, drop & baseline tiers\n\nSends high-spread deals to AI valuation and logs baseline listings cleanly.",
-        "height": 592,
-        "width": 688,
+        "content": "## 6. Route flip, drop & baseline tiers\n\nSends high-spread deals to AI valuation and logs baseline listings cleanly.",
+        "height": 656,
+        "width": 512,
         "color": 7
       },
       "id": "sticky-note---5-route-deal-category",
@@ -108,15 +108,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2736,
+        3280,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 6a. AI Valuation & Scam-Risk Agent\n\nScores scam likelihood, condition, resale margin, and drafts a localized buyer message.",
-        "height": 320,
-        "width": 848,
+        "content": "## 7. AI valuation & scam-risk agent with live tools\n\nEvaluates arbitrage deals and scam risks using GPT-4o-mini, Think reasoning, live ECB FX rates, and product specs.",
+        "height": 720,
+        "width": 864,
         "color": 7
       },
       "id": "sticky-note---6a-ai-valuation-agent",
@@ -124,31 +124,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3472,
+        3840,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 6b. Live FX, Spec Lookup & Think tools\n\nEquips the agent with ECB rates and Wikipedia product specs to verify value.",
-        "height": 304,
-        "width": 848,
-        "color": 7
-      },
-      "id": "sticky-note---6b-fx-and-spec-lookup-tools",
-      "name": "Sticky Note - 6b FX and spec lookup tools",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3472,
-        272
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 7. Merge & save to Google Sheets\n\nCombines AI and baseline items and appends history and market medians.",
-        "height": 592,
-        "width": 688,
+        "content": "## 8. Merge & save to Google Sheets\n\nCombines AI and baseline items and appends history and market medians.",
+        "height": 384,
+        "width": 704,
         "color": 7
       },
       "id": "sticky-note---7-merge-and-save-sheets",
@@ -156,15 +140,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4368,
+        4752,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 8. Export CSV & HTML deal reports\n\nBuilds both a downloadable CSV shortlist and a styled HTML comparison report.",
+        "content": "## 9. Export CSV & HTML deal reports\n\nBuilds both a downloadable CSV shortlist and a styled HTML comparison report.",
         "height": 592,
-        "width": 688,
+        "width": 576,
         "color": 7
       },
       "id": "sticky-note---8-export-csv-and-html",
@@ -172,15 +156,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5104,
+        5504,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 9. Email brief & trigger buyer review\n\nSends the HTML report email and starts HITL approval for low-risk flips.",
+        "content": "## 10. Email brief & trigger buyer review\n\nSends the HTML report email and starts HITL approval for low-risk flips.",
         "height": 592,
-        "width": 704,
+        "width": 576,
         "color": 7
       },
       "id": "sticky-note---9-brief-and-hitl-trigger",
@@ -188,15 +172,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5840,
+        6128,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 10. Instant Telegram flip alerts\n\nPushes verified high-spread arbitrage opportunities straight to Telegram.",
-        "height": 592,
-        "width": 544,
+        "content": "## 11. Instant Telegram flip alerts\n\nPushes verified high-spread arbitrage opportunities straight to Telegram.",
+        "height": 384,
+        "width": 528,
         "color": 7
       },
       "id": "sticky-note---10-instant-telegram-alerts",
@@ -204,15 +188,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        6592,
+        6752,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 11a. HITL buyer approval request\n\nAsks for approval via Gmail buttons before drafting any seller inquiry.",
+        "content": "## 12. HITL buyer approval request\n\nAsks for approval via Gmail buttons before drafting any seller inquiry.",
         "height": 384,
-        "width": 720,
+        "width": 752,
         "color": 7
       },
       "id": "sticky-note---11a-hitl-buyer-approval",
@@ -220,24 +204,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        16,
-        688
+        0,
+        704
       ]
     },
     {
       "parameters": {
-        "content": "## 11b. Buyer Gmail draft, decision log & Error Trigger\n\nCreates a safe Gmail draft on approval, logs decisions, and alerts on failures.",
-        "height": 384,
-        "width": 1424,
+        "content": "## 13. Approved Gmail draft & decision log\n\nCreates a buyer inquiry Gmail draft when approved and logs every decision to Google Sheets.",
+        "height": 432,
+        "width": 496,
         "color": 7
       },
       "id": "sticky-note---11b-draft,-log-and-errors",
-      "name": "Sticky Note - 11b Draft, log and errors",
+      "name": "Sticky Note - 13 Draft and decision log",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        784,
-        688
+        800,
+        704
       ]
     },
     {
@@ -457,8 +441,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        928,
-        176
+        816,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -487,7 +471,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1328,
+        1312,
         80
       ],
       "onError": "continueRegularOutput"
@@ -517,7 +501,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1584,
+        1568,
         80
       ],
       "onError": "continueRegularOutput"
@@ -547,8 +531,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1328,
-        432
+        1872,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -577,8 +561,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1536,
-        432
+        2080,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -591,8 +575,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        1760,
-        432
+        2304,
+        80
       ]
     },
     {
@@ -604,8 +588,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2064,
-        176
+        2608,
+        80
       ]
     },
     {
@@ -638,8 +622,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2320,
-        176
+        2864,
+        80
       ]
     },
     {
@@ -654,8 +638,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2496,
-        336
+        3040,
+        240
       ],
       "onError": "continueRegularOutput"
     },
@@ -744,8 +728,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        2784,
-        176
+        3344,
+        192
       ]
     },
     {
@@ -758,8 +742,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        3040,
-        112
+        3600,
+        128
       ]
     },
     {
@@ -794,8 +778,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3040,
-        336
+        3600,
+        352
       ]
     },
     {
@@ -812,8 +796,8 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        3520,
-        96
+        3904,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -833,8 +817,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        3840,
-        96
+        4224,
+        80
       ]
     },
     {
@@ -846,8 +830,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        4128,
-        96
+        4512,
+        80
       ]
     },
     {
@@ -857,8 +841,8 @@
       "type": "@n8n/n8n-nodes-langchain.toolThink",
       "typeVersion": 1.1,
       "position": [
-        3536,
-        432
+        3920,
+        416
       ]
     },
     {
@@ -889,8 +873,8 @@
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
       "position": [
-        3824,
-        432
+        4208,
+        416
       ]
     },
     {
@@ -907,8 +891,8 @@
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
       "position": [
-        4112,
-        432
+        4496,
+        416
       ]
     },
     {
@@ -920,8 +904,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        4416,
-        176
+        4816,
+        80
       ]
     },
     {
@@ -974,8 +958,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4640,
-        176
+        5040,
+        80
       ]
     },
     {
@@ -1002,8 +986,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4864,
-        176
+        5264,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -1016,8 +1000,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5152,
-        176
+        5568,
+        160
       ]
     },
     {
@@ -1035,8 +1019,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        5472,
-        96
+        5888,
+        80
       ]
     },
     {
@@ -1054,8 +1038,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        5472,
-        304
+        5888,
+        288
       ]
     },
     {
@@ -1088,8 +1072,8 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
       "position": [
-        5904,
-        112
+        6192,
+        80
       ]
     },
     {
@@ -1118,8 +1102,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        6224,
-        112
+        6512,
+        80
       ]
     },
     {
@@ -1133,8 +1117,8 @@
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        5904,
-        320
+        6192,
+        288
       ]
     },
     {
@@ -1157,8 +1141,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        6224,
-        320
+        6512,
+        288
       ],
       "onError": "continueRegularOutput"
     },
@@ -1171,8 +1155,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6656,
-        176
+        6816,
+        80
       ]
     },
     {
@@ -1186,8 +1170,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        6928,
-        176
+        7088,
+        80
       ],
       "onError": "continueRegularOutput"
     },
@@ -1200,8 +1184,8 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        80,
-        848
+        64,
+        880
       ]
     },
     {
@@ -1232,8 +1216,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        320,
-        848
+        304,
+        880
       ],
       "onError": "continueRegularOutput"
     },
@@ -1267,8 +1251,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        576,
-        848
+        560,
+        880
       ]
     },
     {
@@ -1284,8 +1268,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        832,
-        832
+        864,
+        928
       ],
       "onError": "continueRegularOutput"
     },
@@ -1313,8 +1297,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1072,
-        832
+        1104,
+        928
       ],
       "onError": "continueRegularOutput"
     },
@@ -1326,7 +1310,7 @@
       "typeVersion": 1,
       "position": [
         1408,
-        832
+        880
       ]
     },
     {
@@ -1355,7 +1339,7 @@
       "typeVersion": 3.4,
       "position": [
         1680,
-        832
+        880
       ]
     },
     {
@@ -1371,9 +1355,25 @@
       "typeVersion": 2.1,
       "position": [
         1952,
-        832
+        880
       ],
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## 14. Pipeline error alerts\n\nCaptures unhandled workflow failures and emails a diagnostic alert to the operator.",
+        "width": 800,
+        "height": 384,
+        "color": 7
+      },
+      "id": "sticky-14-error-alerts",
+      "name": "Sticky Note - 14 Error alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        704
+      ]
     }
   ],
   "connections": {
