@@ -4,27 +4,43 @@
     {
       "parameters": {
         "content": "## B2B hiring-intent EU lead pipeline with Gmail HITL\n\n### How it works\n1. Triggers every weekday or on demand via an SDR Form, validates required tokens, and scrapes Greenhouse, Lever, and Ashby job boards via Apify.\n2. Compares active hiring companies against Google Sheets history and a 30-day cache to isolate net-new hiring accounts.\n3. Enriches each domain with EU Impressum contacts and tech stacks, then validates all extracted emails in bulk via live DNS MX checks.\n4. Loops verified accounts through an AI ICP Qualification Agent equipped with Think and a live Homepage HTTP tool to score fit and draft openers.\n5. Routes Tier-A accounts to Google Sheets, exports an HTML sales brief, posts Slack/Gmail digests, and triggers a Gmail human-in-the-loop approval subflow before creating personalized Gmail drafts.\n\n### Setup steps\n- [ ] Create a Google Sheet with `SeenAccounts`, `QualifiedLeads`, `NurtureQueue`, and `OutreachDecisions` tabs.\n- [ ] Replace placeholder tokens and IDs in **Set Pipeline Config**.\n- [ ] Connect OpenAI, Google Sheets, Slack, and Gmail credentials in n8n.\n- [ ] Run a test via **On-Demand Account Scan Form** to verify enrichment and Gmail HITL approval.\n\n### Customization\nAdjust `boards`, `keyword`, and `minIcpScore` in **Set Pipeline Config** to match your target ICP.",
-        "height": 848,
-        "width": 560
+        "width": 768,
+        "height": 672
       },
       "id": "ad7488ed-9d94-5cb0-9b53-c83f91ce35d1",
-      "name": "Sticky Note - Overview",
+      "name": "Workflow Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -624,
+        -832,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Schedule, SDR form & config guard\n\nStarts daily or on-demand scans and halts early if placeholder tokens remain.",
-        "height": 672,
+        "content": "### Important setup warning\n\nReplace placeholder tokens and Sheet IDs in **Set Pipeline Config**, and connect **OpenAI**, **Google Sheets**, **Slack**, and **Gmail** credentials before enabling the weekday schedule.",
+        "width": 768,
+        "height": 176,
+        "color": 3
+      },
+      "id": "sticky-warning-setup",
+      "name": "Setup Warning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Weekday schedule, SDR form & config guard\n\nStarts every weekday or via SDR account scan form and halts early if placeholder tokens remain.",
         "width": 736,
+        "height": 688,
         "color": 7
       },
-      "id": "24d89678-df6d-58b8-a272-f5c77a7bedd7",
-      "name": "Sticky Note - 1 Intake and Guard",
+      "id": "sticky-stage-1",
+      "name": "Stage 1: Schedule SDR form and guard",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
@@ -34,129 +50,81 @@
     },
     {
       "parameters": {
-        "content": "## 2. ATS scrape & account history\n\nCollects fresh Greenhouse/Lever/Ashby roles and filters out previously contacted companies.",
+        "content": "## 2. ATS scrape, EU Impressum & bulk MX validation\n\nScrapes ATS boards against seen-account history, enriches domains with EU Impressum contacts and tech stacks, and validates candidate emails via DNS MX.",
+        "width": 1936,
+        "height": 688,
+        "color": 7
+      },
+      "id": "sticky-stage-2",
+      "name": "Stage 2: ATS scrape EU Impressum and MX checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. AI ICP qualification agent with live tools\n\nLoops verified accounts through GPT-4o-mini with Think reasoning and a live homepage tool to score ICP fit and draft openers.",
+        "width": 928,
         "height": 608,
-        "width": 608,
         "color": 7
       },
-      "id": "8b7a4603-2cd9-5f6f-b6fc-d28bec3a520f",
-      "name": "Sticky Note - 2 ATS Scrape and History",
+      "id": "sticky-stage-3",
+      "name": "Stage 3: AI ICP qualification agent",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        784,
+        2800,
         -96
       ]
     },
     {
       "parameters": {
-        "content": "## 3. EU Impressum & tech stack enrichment\n\nChecks for new accounts and enriches Impressum contacts, VAT IDs, and tech stacks.",
-        "height": 656,
-        "width": 752,
+        "content": "## 4. Tier routing, CRM logging & outreach digests\n\nRoutes accounts by ICP tier to Google Sheets, compiles an HTML sales brief, and delivers Slack and email digests.",
+        "width": 1456,
+        "height": 592,
         "color": 7
       },
-      "id": "b1f8655c-812a-5241-b54f-d3625429cc66",
-      "name": "Sticky Note - 3 EU Impressum Enrichment",
+      "id": "sticky-stage-4",
+      "name": "Stage 4: Tier routing CRM and digests",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1440,
-        -96
+        0,
+        688
       ]
     },
     {
       "parameters": {
-        "content": "## 4. Bulk email MX validation\n\nVerifies DNS MX records and strips disposable or invalid addresses before scoring.",
-        "height": 384,
-        "width": 752,
-        "color": 7
-      },
-      "id": "00c4626f-1dcb-5666-8666-f7e41c7da4ed",
-      "name": "Sticky Note - 4 Bulk MX Validation",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2240,
-        -96
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 5. AI ICP qualification agent with live tools\n\nScores EU account fit and drafts outreach openers using GPT-4o-mini, Think reasoning, and a live homepage tool.",
-        "height": 704,
-        "width": 992,
-        "color": 7
-      },
-      "id": "89d11e9f-5cf7-56e6-8d6a-a344f55ef0bc",
-      "name": "Sticky Note - 5a AI ICP Agent",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3040,
-        -96
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 6. Tier routing & CRM logging\n\nRoutes Tier-A leads into QualifiedLeads and lower-fit accounts into NurtureQueue.",
+        "content": "## 5. Gmail HITL outreach approval flow\n\nDispatches Tier-A accounts for sales-lead approval via Gmail before creating personalized drafts or logging deferred leads.",
+        "width": 1216,
         "height": 608,
-        "width": 752,
         "color": 7
       },
-      "id": "4a75949a-e7b2-5549-b998-a3f952a42177",
-      "name": "Sticky Note - 6 Tier Routing and CRM",
+      "id": "sticky-stage-5",
+      "name": "Stage 5: Gmail HITL outreach approval",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4080,
-        -96
+        1520,
+        688
       ]
     },
     {
       "parameters": {
-        "content": "## 7. Sales digest & HTML export\n\nCompiles verified Tier-A accounts into a Slack summary and downloadable HTML brief.",
-        "height": 384,
-        "width": 560,
-        "color": 7
-      },
-      "id": "9c2ca44f-fe64-5f87-851a-70d7c457328f",
-      "name": "Sticky Note - 7 Digest Builder",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4880,
-        -96
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 8. Slack & email delivery\n\nDelivers the daily hiring-intent brief to your sales channel and inbox.",
-        "height": 384,
+        "content": "## 6. Pipeline error alerts\n\nCaptures unhandled pipeline failures and posts a diagnostic alert directly to Slack.",
         "width": 512,
+        "height": 464,
         "color": 7
       },
-      "id": "92224076-72fa-5de1-ae90-43a0c43f6b96",
-      "name": "Sticky Note - 8 Outreach Delivery",
+      "id": "sticky-stage-6",
+      "name": "Stage 6: Pipeline error alerts",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5488,
-        -96
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 13. Pipeline error alerts\n\nCaptures unexpected runtime failures and alerts your RevOps Slack channel.",
-        "height": 384,
-        "width": 512,
-        "color": 7
-      },
-      "id": "946c98de-cecc-56a4-89e6-e118c172e5f9",
-      "name": "Sticky Note - 9 Error Resilience",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2752,
+        2800,
         688
       ]
     },
@@ -324,7 +292,7 @@
       "typeVersion": 1,
       "position": [
         544,
-        368
+        384
       ]
     },
     {
@@ -343,7 +311,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        848,
+        864,
         80
       ],
       "onError": "continueRegularOutput"
@@ -368,8 +336,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        848,
-        304
+        864,
+        288
       ],
       "onError": "continueRegularOutput"
     },
@@ -382,8 +350,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1200,
-        192
+        1104,
+        176
       ]
     },
     {
@@ -414,7 +382,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1504,
+        1344,
         176
       ]
     },
@@ -434,8 +402,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1760,
-        352
+        1344,
+        384
       ],
       "onError": "continueRegularOutput"
     },
@@ -448,8 +416,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1760,
-        80
+        1584,
+        176
       ]
     },
     {
@@ -468,8 +436,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2000,
-        80
+        1824,
+        176
       ],
       "onError": "continueRegularOutput"
     },
@@ -482,8 +450,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2304,
-        80
+        2064,
+        176
       ]
     },
     {
@@ -502,8 +470,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2544,
-        80
+        2304,
+        176
       ],
       "onError": "continueRegularOutput"
     },
@@ -516,8 +484,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2800,
-        80
+        2544,
+        176
       ]
     },
     {
@@ -530,7 +498,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        3104,
+        2864,
         80
       ]
     },
@@ -548,7 +516,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        3360,
+        3120,
         80
       ],
       "onError": "continueRegularOutput"
@@ -569,8 +537,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        3632,
-        80
+        2864,
+        304
       ]
     },
     {
@@ -583,8 +551,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        3840,
-        80
+        3088,
+        304
       ]
     },
     {
@@ -595,7 +563,7 @@
       "typeVersion": 1.1,
       "position": [
         3312,
-        400
+        304
       ]
     },
     {
@@ -611,8 +579,8 @@
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
       "position": [
-        3648,
-        400
+        3536,
+        304
       ]
     },
     {
@@ -624,8 +592,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4144,
-        160
+        64,
+        960
       ]
     },
     {
@@ -685,8 +653,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        4384,
-        160
+        304,
+        960
       ]
     },
     {
@@ -713,8 +681,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4640,
-        80
+        544,
+        864
       ],
       "onError": "continueRegularOutput"
     },
@@ -742,8 +710,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        4640,
-        304
+        544,
+        1072
       ],
       "onError": "continueRegularOutput"
     },
@@ -756,8 +724,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4944,
-        80
+        784,
+        960
       ]
     },
     {
@@ -774,8 +742,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        5248,
-        80
+        1024,
+        960
       ]
     },
     {
@@ -794,8 +762,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        5552,
-        80
+        1264,
+        864
       ],
       "onError": "continueRegularOutput"
     },
@@ -812,8 +780,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        5808,
-        80
+        1264,
+        1072
       ],
       "onError": "continueRegularOutput"
     },
@@ -824,8 +792,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        2816,
-        864
+        2864,
+        944
       ]
     },
     {
@@ -844,74 +812,10 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        3072,
-        864
+        3120,
+        944
       ],
       "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "content": "## 9. Tier-A HITL dispatch\n\nFilters high-ICP accounts with verified direct emails and dispatches each lead to the SDR approval subflow.",
-        "height": 384,
-        "width": 736,
-        "color": 7
-      },
-      "id": "0db8fb0d-b180-4db2-93ab-c95cc5e7aea8",
-      "name": "Sticky Note - 10 HITL Dispatch",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        0,
-        688
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 10. Gmail HITL approval gate\n\nPauses outbound drafting via Gmail send-and-wait until a sales lead approves or defers the personalized opener.",
-        "height": 384,
-        "width": 736,
-        "color": 7
-      },
-      "id": "1da8de88-fc50-4814-a218-5b902d32d343",
-      "name": "Sticky Note - 11 Gmail HITL Approval",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        784,
-        688
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 11. Approved Gmail draft & CRM log\n\nCreates a ready-to-send Gmail draft for approved Tier-A leads and records approval in Google Sheets.",
-        "height": 384,
-        "width": 544,
-        "color": 7
-      },
-      "id": "d1731de2-3777-4869-9dc0-ddb4427729f1",
-      "name": "Sticky Note - 12 Approved Draft & CRM",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1568,
-        688
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## 12. Deferred lead audit trail\n\nLogs declined accounts to the OutreachDecisions tab and posts a brief deferral note to Slack.",
-        "height": 384,
-        "width": 544,
-        "color": 7
-      },
-      "id": "17291ea8-58af-4b13-9919-69b47a5154e2",
-      "name": "Sticky Note - 13 Deferred Lead Audit",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2160,
-        688
-      ]
     },
     {
       "parameters": {
@@ -941,7 +845,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        64,
+        1584,
         864
       ]
     },
@@ -954,7 +858,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        304,
+        1824,
         864
       ]
     },
@@ -975,7 +879,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        544,
+        2064,
         864
       ],
       "onError": "continueRegularOutput"
@@ -989,8 +893,8 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        848,
-        864
+        1584,
+        1088
       ]
     },
     {
@@ -1014,8 +918,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1088,
-        864
+        1824,
+        1088
       ],
       "onError": "continueRegularOutput"
     },
@@ -1047,8 +951,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1328,
-        864
+        2064,
+        1088
       ]
     },
     {
@@ -1066,7 +970,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1632,
+        2304,
         864
       ],
       "onError": "continueRegularOutput"
@@ -1100,7 +1004,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1920,
+        2544,
         864
       ],
       "onError": "continueRegularOutput"
@@ -1134,8 +1038,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2224,
-        864
+        2304,
+        1088
       ],
       "onError": "continueRegularOutput"
     },
@@ -1157,8 +1061,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        2512,
-        864
+        2544,
+        1088
       ],
       "onError": "continueRegularOutput"
     }
